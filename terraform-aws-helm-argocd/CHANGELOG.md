@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.0.0...terraform-aws-helm-argocd/v2.1.0) (2026-11-30)
+
+
+### Features
+
+* **terraform-aws-helm-argocd:** per-channel notification subscriptions with label selectors ([#446](https://github.com/c0x12c/terraform-modules/issues/446)) ([e54df05](https://github.com/c0x12c/terraform-modules/commit/e54df0507c4da715a169ace66d5019b958dfd236))
+
 ## [2.0.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v1.10.0...terraform-aws-helm-argocd/v2.0.0) (2026-11-26)
 
 
