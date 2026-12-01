@@ -85,6 +85,12 @@ variable "folder_uids" {
   default = {}
 }
 
+variable "org_id" {
+  description = "Grafana organization id the folders and dashboards are created in; null uses the provider's organization."
+  type        = number
+  default     = null
+}
+
 variable "min_interval" {
   description = "Minimum query interval stamped on every panel with queries. Set it to at least twice the longest scrape period of the series the dashboards read, for example 2m for series scraped every minute; Grafana's $__rate_interval is derived from this value and the data source scrape interval, and a rate() window shorter than two samples returns no data. Null leaves panels unchanged."
   type        = string
