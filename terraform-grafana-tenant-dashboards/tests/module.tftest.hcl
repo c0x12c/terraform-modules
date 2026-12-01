@@ -151,6 +151,36 @@ run "defaults" {
   }
 }
 
+run "org_id_defaults_to_null" {
+  command = plan
+
+  assert {
+    condition = grafana_folder.parent.org_id == null && alltrue([
+      for folder in values(grafana_folder.env) : folder.org_id == null
+      ]) && alltrue([
+      for dashboard in values(grafana_dashboard.this) : dashboard.org_id == null
+    ])
+    error_message = "An unset org_id must leave every folder and dashboard in the provider's organization."
+  }
+}
+
+run "org_id_set" {
+  command = plan
+
+  variables {
+    org_id = 3
+  }
+
+  assert {
+    condition = grafana_folder.parent.org_id == "3" && alltrue([
+      for folder in values(grafana_folder.env) : folder.org_id == "3"
+      ]) && alltrue([
+      for dashboard in values(grafana_dashboard.this) : dashboard.org_id == "3"
+    ])
+    error_message = "An explicit org_id must place every folder and dashboard in that organization."
+  }
+}
+
 run "adoption_overrides_and_extra" {
   command = plan
 
