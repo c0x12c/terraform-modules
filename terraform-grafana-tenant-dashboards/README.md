@@ -122,7 +122,7 @@ rendered JSON unchanged.
 
 | Name | Version |
 |------|---------|
-| <a name="provider_grafana"></a> [grafana](#provider\_grafana) | ~> 4.55 |
+| <a name="provider_grafana"></a> [grafana](#provider\_grafana) | 4.55.0 |
 
 ## Modules
 
@@ -142,7 +142,7 @@ No modules.
 |------|-------------|------|---------|:--------:|
 | <a name="input_dashboard_overrides"></a> [dashboard\_overrides](#input\_dashboard\_overrides) | Per-dashboard overrides keyed by preset or extra dashboard name. title replaces the generated title, enabled = false drops the dashboard. | <pre>map(object({<br/>    title   = optional(string)<br/>    enabled = optional(bool)<br/>  }))</pre> | `{}` | no |
 | <a name="input_enabled_presets"></a> [enabled\_presets](#input\_enabled\_presets) | Presets to render for every environment: pods, runtime, elasticache, rds, uptime, red. | `list(string)` | <pre>[<br/>  "pods",<br/>  "runtime",<br/>  "elasticache",<br/>  "rds",<br/>  "uptime",<br/>  "red"<br/>]</pre> | no |
-| <a name="input_environments"></a> [environments](#input\_environments) | Environments keyed by dev or prod. Dashboard constants use namespace, service\_name, pod\_regex and container (default spartan); aws\_tag\_project defaults to project. | <pre>map(object({<br/>    namespace       = string<br/>    service_name    = string<br/>    pod_regex       = string<br/>    container       = optional(string, "spartan")<br/>    aws_tag_project = optional(string)<br/>  }))</pre> | n/a | yes |
+| <a name="input_environments"></a> [environments](#input\_environments) | Environments keyed by dev or prod. Dashboard constants use namespace, service\_name, pod\_regex and container (default spartan); aws\_tag\_project defaults to project. | <pre>map(object({<br/>    namespace                  = string<br/>    service_name               = string<br/>    pod_regex                  = string<br/>    container                  = optional(string, "spartan")<br/>    aws_tag_project            = optional(string)<br/>    http_request_metric_prefix = optional(string)<br/>  }))</pre> | n/a | yes |
 | <a name="input_extra_dashboards"></a> [extra\_dashboards](#input\_extra\_dashboards) | Additional dashboards, name => dashboard JSON. Rendered for every environment like a preset. | `map(string)` | `{}` | no |
 | <a name="input_folder_uids"></a> [folder\_uids](#input\_folder\_uids) | Existing folder uids to adopt instead of the generated ones: parent, and envs keyed by env. | <pre>object({<br/>    parent = optional(string)<br/>    envs   = optional(map(string))<br/>  })</pre> | `{}` | no |
 | <a name="input_min_interval"></a> [min\_interval](#input\_min\_interval) | Minimum query interval stamped on every panel with queries. Set it to at least twice the longest scrape period of the series the dashboards read, for example 2m for series scraped every minute; Grafana's $\_\_rate\_interval is derived from this value and the data source scrape interval, and a rate() window shorter than two samples returns no data. Null leaves panels unchanged. | `string` | `null` | no |
