@@ -1,5 +1,60 @@
 mock_provider "grafana" {}
 
+run "metric_override_default_queries" {
+  command = plan
+
+  assert {
+    condition = alltrue(flatten([
+      for env in keys(var.environments) : [
+        for i, panel in jsondecode(file("${path.module}/dashboards/red.json")).panels :
+        jsonencode(jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[i].targets) == jsonencode(panel.targets)
+      ]
+    ]))
+    error_message = "Without an override every RED target must remain byte-identical to the template."
+  }
+}
+
+run "metric_override_seconds" {
+  command = plan
+
+  variables {
+    environments = {
+      dev = {
+        namespace                  = "example-dev"
+        service_name               = "backend"
+        pod_regex                  = "backend-.*"
+        http_request_metric_prefix = "http_server_request_duration_seconds"
+      }
+      prod = {
+        namespace    = "example-prod"
+        service_name = "backend"
+        pod_regex    = "backend-.*"
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for i, panel in jsondecode(file("${path.module}/dashboards/red.json")).panels :
+      jsonencode(jsondecode(grafana_dashboard.this["prod/red"].config_json).panels[i].targets) == jsonencode(panel.targets)
+      ]) && alltrue([
+      for i in [0, 1, 2] :
+      jsonencode(jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets) == jsonencode(jsondecode(file("${path.module}/dashboards/red.json")).panels[i].targets)
+    ])
+    error_message = "Overrides must leave other environments and aggregate RED targets unchanged."
+  }
+
+  assert {
+    condition = alltrue([
+      for i in [3, 4] :
+      jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets[0].expr == (
+        i == 4 ? "(${replace(jsondecode(file("${path.module}/dashboards/red.json")).panels[i].targets[0].expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")}) * 1000" : replace(jsondecode(file("${path.module}/dashboards/red.json")).panels[i].targets[0].expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")
+      ) && jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets[0].legendFormat == "{{uri}}"
+    ]) && jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[4].fieldConfig.defaults.unit == "ms"
+    error_message = "URI queries must retain labels and native le boundaries, converting only the seconds quantile to milliseconds."
+  }
+}
+
 variables {
   project = "example"
   environments = {

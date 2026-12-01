@@ -84,6 +84,21 @@ or disable dashboards, and `extra_dashboards` to render additional JSON dashboar
 for every environment. Environment settings populate dashboard constants;
 `aws_tag_project` defaults to `project` when omitted.
 
+### HTTP request metric family per environment
+
+Set `environments.dev.http_request_metric_prefix` (or the corresponding environment)
+to `"http_server_request_duration_seconds"` to switch the RED URI panels from
+`http_server_requests_milliseconds_count/bucket`. Omitted or null preserves every
+existing query; explicitly setting `"http_server_requests_milliseconds"` does too.
+Each tenant module instance configures its own environments independently.
+
+Only the legacy metric prefix changes. The queries still group by `uri` and use
+`{{uri}}` legends, so the selected family must expose `uri`, not just `http_route`.
+Histogram `le` boundaries remain in seconds for `histogram_quantile`; its result
+is multiplied by 1000 to preserve the URI latency panel's millisecond unit.
+Request counts need no scaling. Aggregate RED panels already use the seconds
+family and stay unchanged, as do other presets and extra dashboards.
+
 ### Minimum interval
 
 `min_interval` is the minimum query interval stamped on every panel with queries.
