@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.4.0...terraform-grafana-tenant-dashboards/v0.5.0) (2026-12-01)
+
+
+### Features
+
+* **tenant-dashboards:** per-env http_request_metric_prefix override ([#458](https://github.com/c0x12c/terraform-modules/issues/458)) ([4044516](https://github.com/c0x12c/terraform-modules/commit/404451631e94a62f03b288596a6f9b2307caa838))
+
 ## [0.4.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.3.0...terraform-grafana-tenant-dashboards/v0.4.0) (2026-12-01)
 
 
