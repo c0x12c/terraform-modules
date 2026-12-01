@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.3.0...terraform-grafana-tenant-dashboards/v0.4.0) (2026-12-01)
+
+
+### Features
+
+* **terraform-grafana-tenant-dashboards:** add org_id to place folders and dashboards in a chosen org ([#454](https://github.com/c0x12c/terraform-modules/issues/454)) ([3b6922a](https://github.com/c0x12c/terraform-modules/commit/3b6922aa254ba75d729fb062e4cecd7095ae9315))
+
 ## [0.3.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.2.0...terraform-grafana-tenant-dashboards/v0.3.0) (2026-11-28)
 
 
