@@ -20,16 +20,25 @@ variable "project" {
 variable "environments" {
   description = "Environments keyed by dev or prod. Dashboard constants use namespace, service_name, pod_regex and container (default spartan); aws_tag_project defaults to project."
   type = map(object({
-    namespace       = string
-    service_name    = string
-    pod_regex       = string
-    container       = optional(string, "spartan")
-    aws_tag_project = optional(string)
+    namespace                  = string
+    service_name               = string
+    pod_regex                  = string
+    container                  = optional(string, "spartan")
+    aws_tag_project            = optional(string)
+    http_request_metric_prefix = optional(string)
   }))
 
   validation {
     condition     = alltrue([for env in keys(var.environments) : contains(["dev", "prod"], env)])
     error_message = "environments keys must be dev or prod."
+  }
+
+  validation {
+    condition = alltrue([
+      for cfg in values(var.environments) : cfg.http_request_metric_prefix == null ? true :
+      contains(["http_server_requests_milliseconds", "http_server_request_duration_seconds"], cfg.http_request_metric_prefix)
+    ])
+    error_message = "http_request_metric_prefix must be http_server_requests_milliseconds or http_server_request_duration_seconds."
   }
 }
 

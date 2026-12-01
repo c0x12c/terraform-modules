@@ -21,6 +21,8 @@ module "tenant_dashboards" {
       namespace    = "example-dev"
       service_name = "example-api"
       pod_regex    = "example-api-.*"
+      # Switch only this environment's URI panels to the seconds-based family.
+      http_request_metric_prefix = "http_server_request_duration_seconds"
     }
     prod = {
       namespace    = "example-prod"

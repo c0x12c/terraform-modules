@@ -72,6 +72,19 @@ locals {
     ]
   }
 
+  # Histogram boundaries stay in native units; convert the resulting seconds to panel milliseconds.
+  http_metric_panels = {
+    for key, d in local.dashboards : key => [
+      for p in local.threshold_panels[key] : merge(p, {
+        for k, v in {
+          targets = [for t in try(p.targets, []) : merge(t, {
+            expr = strcontains(t.expr, "http_server_requests_milliseconds_bucket") ? "(${replace(t.expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")}) * 1000" : replace(t.expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")
+          })]
+        } : k => v if d.name == "red" && var.environments[d.env].http_request_metric_prefix == "http_server_request_duration_seconds" && length(try(p.targets, [])) > 0
+      })
+    ]
+  }
+
   # min_interval stamps the panel and each target of every panel that has targets, including panels nested in rows.
   rendered = {
     for key, d in local.dashboards : key => jsonencode(merge(
@@ -92,7 +105,7 @@ locals {
           ]
         }
         panels = [
-          for p in local.threshold_panels[key] : merge(
+          for p in local.http_metric_panels[key] : merge(
             p,
             { for k, v in { interval = var.min_interval, targets = [for t in try(p.targets, []) : merge(t, { interval = var.min_interval })] } :
             k => v if var.min_interval != null && length(try(p.targets, [])) > 0 },
