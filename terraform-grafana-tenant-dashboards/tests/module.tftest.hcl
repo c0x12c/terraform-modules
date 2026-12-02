@@ -178,7 +178,8 @@ run "defaults" {
       for env in keys(var.environments) : [
         anytrue([
           for v in jsondecode(grafana_dashboard.this["${env}/pods"].config_json).templating.list :
-          v.name == "deployment" && v.type == "query" && v.hide == 0 && v.multi && v.includeAll && v.allValue == ".+"
+          v.type == "query" && v.hide == 0 && v.multi && v.includeAll && v.allValue == ".+"
+          if v.name == "deployment"
         ]),
         [
           for panel in jsondecode(grafana_dashboard.this["${env}/pods"].config_json).panels : [
