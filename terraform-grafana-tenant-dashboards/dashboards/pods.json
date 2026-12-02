@@ -94,6 +94,36 @@
             "selected": true
           }
         ]
+      },
+      {
+        "name": "deployment",
+        "label": "Deployment",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(kube_pod_info{namespace=\"$namespace\",pod=~\"$pod_regex\"},pod)",
+        "query": {
+          "query": "label_values(kube_pod_info{namespace=\"$namespace\",pod=~\"$pod_regex\"},pod)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "regex": "/^(.+)-[a-z0-9]+-[a-z0-9]+$/",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "refresh": 2,
+        "sort": 1,
+        "hide": 0
       }
     ]
   },
@@ -103,7 +133,7 @@
       "title": "Scope",
       "options": {
         "mode": "markdown",
-        "content": "Scoped to the namespace and service of this environment. Red lines are alert thresholds."
+        "content": "Scoped to the namespace and service of this environment. Use Deployment to narrow to one workload. Red lines are alert thresholds."
       },
       "id": 1,
       "gridPos": {
@@ -124,7 +154,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_pod_status_phase{namespace=\"$namespace\",pod=~\"$pod_regex\",phase=\"Running\"})",
+          "expr": "sum(kube_pod_status_phase{namespace=\"$namespace\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\",phase=\"Running\"})",
           "legendFormat": "running",
           "datasource": {
             "type": "prometheus",
@@ -180,7 +210,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}[10m]))",
+          "expr": "max by (pod) (increase(kube_pod_container_status_restarts_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}[10m]))",
           "legendFormat": "{{pod}}",
           "datasource": {
             "type": "prometheus",
@@ -240,7 +270,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (pod, reason) (kube_pod_container_status_waiting_reason{namespace=\"$namespace\",pod=~\"$pod_regex\",reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull\"})",
+          "expr": "max by (pod, reason) (kube_pod_container_status_waiting_reason{namespace=\"$namespace\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\",reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull\"})",
           "legendFormat": "{{pod}} {{reason}}",
           "datasource": {
             "type": "prometheus",
@@ -296,7 +326,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (pod) (container_memory_working_set_bytes{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}) / max by (pod) (container_spec_memory_limit_bytes{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"} > 0)",
+          "expr": "max by (pod) (container_memory_working_set_bytes{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}) / max by (pod) (container_spec_memory_limit_bytes{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"} > 0)",
           "legendFormat": "{{pod}}",
           "datasource": {
             "type": "prometheus",
@@ -356,7 +386,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}[5m])) / max by (pod) (kube_pod_container_resource_limits{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",resource=\"cpu\"} > 0)",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}[5m])) / max by (pod) (kube_pod_container_resource_limits{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\",resource=\"cpu\"} > 0)",
           "legendFormat": "{{pod}}",
           "datasource": {
             "type": "prometheus",
@@ -416,7 +446,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pod) (increase(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}[15m])) / sum by (pod) (increase(container_cpu_cfs_periods_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}[15m]))",
+          "expr": "sum by (pod) (increase(container_cpu_cfs_throttled_periods_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}[15m])) / sum by (pod) (increase(container_cpu_cfs_periods_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}[15m]))",
           "legendFormat": "{{pod}}",
           "datasource": {
             "type": "prometheus",
@@ -476,7 +506,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (pod) (increase(container_oom_events_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\"}[10m]))",
+          "expr": "max by (pod) (increase(container_oom_events_total{namespace=\"$namespace\",container=\"$container\",pod=~\"$pod_regex\",pod=~\"(${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"}[10m]))",
           "legendFormat": "{{pod}}",
           "datasource": {
             "type": "prometheus",
