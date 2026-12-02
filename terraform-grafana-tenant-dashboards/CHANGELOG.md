@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.5.0...terraform-grafana-tenant-dashboards/v0.6.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tenant-dashboards:** put environment folders at the org root ([#461](https://github.com/c0x12c/terraform-modules/issues/461))
+
+### Features
+
+* **tenant-dashboards:** put environment folders at the org root ([#461](https://github.com/c0x12c/terraform-modules/issues/461)) ([d6d8c83](https://github.com/c0x12c/terraform-modules/commit/d6d8c83a36038051988033127ef4a7037636bc42))
+
 ## [0.5.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.4.0...terraform-grafana-tenant-dashboards/v0.5.0) (2026-12-01)
 
 
