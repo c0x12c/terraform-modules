@@ -3,8 +3,9 @@
 ## Usage
 
 Set `GRAFANA_URL` to your Grafana URL and `GRAFANA_AUTH` to a service account token
-with permission to manage folders and dashboards. Enable nested folders in Grafana.
-The example creates dev and prod folders with all six dashboard presets.
+with permission to manage folders and dashboards.
+The example creates dev and prod folders at the organization root with all six
+dashboard presets. No project parent folder is created.
 
 To run this example you need to execute:
 

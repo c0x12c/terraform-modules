@@ -1,8 +1,3 @@
-output "parent_folder_uid" {
-  description = "Uid of the project parent folder."
-  value       = grafana_folder.parent.uid
-}
-
 output "env_folder_uids" {
   description = "Folder uid per environment."
   value       = { for env, f in grafana_folder.env : env => f.uid }

@@ -87,9 +87,16 @@ run "defaults" {
   assert {
     condition = alltrue([
       for env, folder in grafana_folder.env :
-      folder.parent_folder_uid == "example" && folder.uid == "example-${env}" && folder.prevent_destroy_if_not_empty
-    ]) && grafana_folder.parent.uid == "example" && grafana_folder.parent.prevent_destroy_if_not_empty
-    error_message = "Environment folders must be parented and protected from deleting contents."
+      folder.parent_folder_uid == "" && folder.uid == "example-${env}" && folder.prevent_destroy_if_not_empty
+    ]) && toset(keys(grafana_folder.env)) == toset(["dev", "prod"])
+    error_message = "Environment folders must keep their keys and uids at the organization root, protected from deleting contents."
+  }
+
+  assert {
+    condition = output.env_folder_uids == { dev = "example-dev", prod = "example-prod" } && toset(keys(grafana_dashboard.this)) == toset([
+      for pair in setproduct(["dev", "prod"], ["pods", "runtime", "elasticache", "rds", "uptime", "red"]) : "${pair[0]}/${pair[1]}"
+    ])
+    error_message = "Flattening must preserve environment outputs and every dashboard resource key."
   }
 
   assert {
@@ -210,7 +217,7 @@ run "org_id_defaults_to_null" {
   command = plan
 
   assert {
-    condition = grafana_folder.parent.org_id == null && alltrue([
+    condition = alltrue([
       for folder in values(grafana_folder.env) : folder.org_id == null
       ]) && alltrue([
       for dashboard in values(grafana_dashboard.this) : dashboard.org_id == null
@@ -227,7 +234,7 @@ run "org_id_set" {
   }
 
   assert {
-    condition = grafana_folder.parent.org_id == "3" && alltrue([
+    condition = alltrue([
       for folder in values(grafana_folder.env) : folder.org_id == "3"
       ]) && alltrue([
       for dashboard in values(grafana_dashboard.this) : dashboard.org_id == "3"
@@ -241,8 +248,7 @@ run "adoption_overrides_and_extra" {
 
   variables {
     folder_uids = {
-      parent = "existing-parent"
-      envs   = { dev = "existing-dev", prod = "existing-prod" }
+      envs = { dev = "existing-dev", prod = "existing-prod" }
     }
     red_thresholds = { p95_seconds = 2.5, error_ratio = 0.02 }
     dashboard_overrides = {
@@ -260,10 +266,10 @@ run "adoption_overrides_and_extra" {
   }
 
   assert {
-    condition = grafana_folder.parent.uid == "existing-parent" && alltrue([
+    condition = alltrue([
       for env, folder in grafana_folder.env :
-      folder.uid == "existing-${env}" && folder.parent_folder_uid == "existing-parent"
-    ]) && grafana_dashboard.this["dev/runtime"].folder == "existing-dev"
+      folder.uid == "existing-${env}" && folder.parent_folder_uid == ""
+    ]) && grafana_dashboard.this["dev/runtime"].folder == "existing-dev" && output.env_folder_uids == { dev = "existing-dev", prod = "existing-prod" }
     error_message = "Explicit folder uids must be used for adoption and dashboard placement."
   }
 
