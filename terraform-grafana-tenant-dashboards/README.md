@@ -11,7 +11,9 @@ Dashboard UIDs follow `<project>-<env>-<preset>`. Extra dashboards use their map
 key in place of the preset. Each UID must be at most 40 characters; input
 validation rejects longer values. Keep project and extra dashboard names short.
 Environment folder UIDs default to `<project>-<env>`; their titles remain `dev`
-and `prod`. Different projects therefore have distinct UIDs but repeated titles.
+and `prod`. This release supports one project per Grafana organization because
+environment folders sit at the organization root. Distinct UIDs do not make
+repeated root-folder titles safe.
 
 ## Usage
 
@@ -71,6 +73,12 @@ terraform import 'module.tenant_dashboards.grafana_folder.env["prod"]' existing-
 ```
 
 ### Upgrade from nested folders (breaking change)
+
+This release supports one project per Grafana organization because environment
+folders sit at the organization root. Before migrating, check that the
+organization has no other root folders titled like an environment, such as `dev`
+or `prod`. Resolve any title conflicts before proceeding; distinct folder UIDs
+do not make repeated root-folder titles safe.
 
 `folder_uids.parent` is removed. Remove it from callers; Terraform object
 conversion can silently discard that obsolete attribute. The
