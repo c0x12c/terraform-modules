@@ -1,17 +1,10 @@
-resource "grafana_folder" "parent" {
-  org_id                       = var.org_id == null ? null : tostring(var.org_id)
-  title                        = var.project
-  uid                          = local.parent_folder_uid
-  prevent_destroy_if_not_empty = true
-}
-
 resource "grafana_folder" "env" {
   for_each = var.environments
 
   org_id                       = var.org_id == null ? null : tostring(var.org_id)
   title                        = each.key
   uid                          = local.env_folder_uids[each.key]
-  parent_folder_uid            = grafana_folder.parent.uid
+  parent_folder_uid            = ""
   prevent_destroy_if_not_empty = true
 }
 

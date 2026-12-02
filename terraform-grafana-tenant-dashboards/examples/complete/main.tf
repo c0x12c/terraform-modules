@@ -16,6 +16,8 @@ module "tenant_dashboards" {
   source = "../../"
 
   project = "example"
+  # Folders live at the organization root; only environment UIDs can be overridden.
+  folder_uids = { envs = { dev = "example-dev", prod = "example-prod" } }
   environments = {
     dev = {
       namespace    = "example-dev"

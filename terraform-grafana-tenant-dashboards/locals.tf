@@ -8,8 +8,6 @@ locals {
     red         = "RED"
   }
 
-  parent_folder_uid = coalesce(var.folder_uids.parent, var.project)
-
   env_folder_uids = {
     for env in keys(var.environments) :
     env => lookup(coalesce(var.folder_uids.envs, {}), env, "${var.project}-${env}")

@@ -1,5 +1,5 @@
 variable "project" {
-  description = "Project name. Titles the parent folder and prefixes every dashboard uid."
+  description = "Project name. Prefixes environment folder and dashboard uids."
   type        = string
 
   validation {
@@ -86,10 +86,9 @@ variable "red_thresholds" {
 }
 
 variable "folder_uids" {
-  description = "Existing folder uids to adopt instead of the generated ones: parent, and envs keyed by env."
+  description = "Existing environment folder uids to adopt instead of the generated ones, keyed by env."
   type = object({
-    parent = optional(string)
-    envs   = optional(map(string))
+    envs = optional(map(string))
   })
   default = {}
 }
