@@ -183,6 +183,25 @@ run "defaults" {
   assert {
     condition = alltrue(flatten([
       for env in keys(var.environments) : [
+        anytrue([
+          for v in jsondecode(grafana_dashboard.this["${env}/pods"].config_json).templating.list :
+          v.type == "query" && v.hide == 0 && v.multi && v.includeAll && v.allValue == ".+"
+          if v.name == "deployment"
+        ]),
+        [
+          for panel in jsondecode(grafana_dashboard.this["${env}/pods"].config_json).panels : [
+            for target in try(panel.targets, []) :
+            strcontains(target.expr, "pod=~\"($${deployment:regex})(-[a-z0-9]+-[a-z0-9]+)?\"")
+          ]
+        ],
+      ]
+    ]))
+    error_message = "Pods dashboards must expose a Deployment filter and apply it to every pod query."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for env in keys(var.environments) : [
         for preset in ["elasticache", "rds"] : [
           for panel in jsondecode(grafana_dashboard.this["${env}/${preset}"].config_json).panels : [
             for target in try(panel.targets, []) :

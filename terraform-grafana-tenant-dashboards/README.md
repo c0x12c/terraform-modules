@@ -150,6 +150,10 @@ or disable dashboards, and `extra_dashboards` to render additional JSON dashboar
 for every environment. Environment settings populate dashboard constants;
 `aws_tag_project` defaults to `project` when omitted.
 
+The `pods` dashboard also has a visible, multi-select `Deployment` filter. Its
+options are the pods matched by `pod_regex`, with the ReplicaSet hash and pod
+suffix trimmed off. `All` keeps every pod that `pod_regex` matches.
+
 ### HTTP request metric family per environment
 
 Set `environments.dev.http_request_metric_prefix` (or the corresponding environment)
