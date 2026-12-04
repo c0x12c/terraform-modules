@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.6.0...terraform-grafana-tenant-dashboards/v0.7.0) (2026-12-04)
+
+
+### Features
+
+* **terraform-grafana-tenant-dashboards:** add a Deployment filter to the pods dashboard ([#460](https://github.com/c0x12c/terraform-modules/issues/460)) ([38f4112](https://github.com/c0x12c/terraform-modules/commit/38f4112eb5076ffdba8c3a39b00a53a90baa1d98))
+
 ## [0.6.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.5.0...terraform-grafana-tenant-dashboards/v0.6.0) (2026-12-02)
 
 
