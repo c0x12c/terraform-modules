@@ -33,6 +33,42 @@ run "default_preserves_shared_project" {
     }]))
     error_message = "Default destinations must preserve the supplied destinations and appended Argo CD destination."
   }
+
+  # jsonencode hides element type unification, which the provider rejects at plan time.
+  assert {
+    condition     = kubernetes_manifest.this.manifest.spec.destinations[1] == { name = "in-cluster", namespace = var.argocd_namespace }
+    error_message = "The appended Argo CD destination must keep its own object type."
+  }
+}
+
+run "default_preserves_destination_attributes" {
+  command = plan
+
+  variables {
+    bootstrap_project_enabled = false
+    destinations = [{
+      server    = "https://workloads.example.com"
+      namespace = "workloads"
+    }]
+  }
+
+  assert {
+    condition     = !contains(keys(kubernetes_manifest.this.manifest.spec.destinations[1]), "server")
+    error_message = "The appended Argo CD destination must not acquire a server key."
+  }
+
+  assert {
+    condition     = jsonencode(kubernetes_manifest.this.manifest.spec.destinations[0]) == jsonencode(var.destinations[0])
+    error_message = "Caller destination attributes must remain unchanged."
+  }
+
+  assert {
+    condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(concat(var.destinations, [{
+      name      = "in-cluster"
+      namespace = var.argocd_namespace
+    }]))
+    error_message = "Disabled bootstrap mode must preserve the legacy destination shapes exactly."
+  }
 }
 
 run "enabled_separates_bootstrap_permissions" {
