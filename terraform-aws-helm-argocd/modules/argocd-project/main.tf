@@ -60,9 +60,9 @@ resource "kubernetes_manifest" "this" {
       {
         description = var.description
         sourceRepos = var.source_repos
-        destinations = var.bootstrap_project_enabled ? var.destinations : concat(
+        destinations = concat(
           var.destinations,
-          [{
+          [for i in range(var.bootstrap_project_enabled ? 0 : 1) : {
             name      = "in-cluster"
             namespace = var.argocd_namespace
           }]
