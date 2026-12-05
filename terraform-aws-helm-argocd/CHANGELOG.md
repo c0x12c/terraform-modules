@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.1.0...terraform-aws-helm-argocd/v2.2.0) (2026-12-05)
+
+
+### Features
+
+* **helm-argocd:** opt-in bootstrap project and in-place AppProject updates ([#464](https://github.com/c0x12c/terraform-modules/issues/464)) ([76818fa](https://github.com/c0x12c/terraform-modules/commit/76818fa86b4e226e314330eaf406921ae3fdab4f))
+
 ## [2.1.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.0.0...terraform-aws-helm-argocd/v2.1.0) (2026-11-30)
 
 
