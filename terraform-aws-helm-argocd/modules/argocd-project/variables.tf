@@ -4,6 +4,12 @@ variable "argocd_namespace" {
   default     = "argocd"
 }
 
+variable "bootstrap_project_enabled" {
+  description = "Use a separate restricted AppProject for the root Application and keep workload destinations limited to destinations."
+  type        = bool
+  default     = false
+}
+
 variable "path" {
   description = "path"
   type        = string
