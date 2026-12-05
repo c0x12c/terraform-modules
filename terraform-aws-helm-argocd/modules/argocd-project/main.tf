@@ -38,20 +38,12 @@ locals {
 }
 
 
-resource "terraform_data" "project_spec_hash" {
-  input = sha256(jsonencode({
-    description                  = var.description
-    sourceRepos                  = var.source_repos
-    destinations                 = var.destinations
-    argocd_namespace             = var.argocd_namespace
-    project_name                 = var.project_name
-    github_organization          = var.github_organization
-    group_roles                  = local.group_roles
-    cluster_resource_whitelist   = var.cluster_resource_whitelist
-    namespace_resource_whitelist = var.namespace_resource_whitelist
-    cluster_resource_blacklist   = var.cluster_resource_blacklist
-    namespace_resource_blacklist = var.namespace_resource_blacklist
-  }))
+removed {
+  from = terraform_data.project_spec_hash
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "kubernetes_manifest" "this" {
@@ -68,7 +60,7 @@ resource "kubernetes_manifest" "this" {
       {
         description = var.description
         sourceRepos = var.source_repos
-        destinations = concat(
+        destinations = var.bootstrap_project_enabled ? var.destinations : concat(
           var.destinations,
           [{
             name      = "in-cluster"
@@ -108,8 +100,43 @@ resource "kubernetes_manifest" "this" {
     force_conflicts = true
   }
 
-  lifecycle {
-    replace_triggered_by = [terraform_data.project_spec_hash]
+}
+
+resource "kubernetes_manifest" "bootstrap" {
+  count = var.bootstrap_project_enabled ? 1 : 0
+
+  manifest = {
+    apiVersion = "argoproj.io/v1alpha1"
+    kind       = "AppProject"
+
+    metadata = {
+      namespace = var.argocd_namespace
+      name      = "${var.project_name}-bootstrap"
+    }
+
+    spec = {
+      description = "Bootstrap Applications for ${var.project_name}"
+      sourceRepos = [var.repo_url]
+      destinations = [{
+        name      = "in-cluster"
+        namespace = var.argocd_namespace
+      }]
+      namespaceResourceWhitelist = [{
+        group = "argoproj.io"
+        kind  = "Application"
+      }]
+      clusterResourceWhitelist = []
+    }
+  }
+
+  computed_fields = [
+    "metadata.annotations",
+    "metadata.labels",
+    "metadata.finalizers",
+  ]
+
+  field_manager {
+    force_conflicts = true
   }
 }
 
@@ -124,7 +151,7 @@ resource "kubernetes_manifest" "app" {
     }
 
     spec = {
-      project = var.project_name
+      project = var.bootstrap_project_enabled ? kubernetes_manifest.bootstrap[0].manifest.metadata.name : var.project_name
 
       source = {
         repoURL        = var.repo_url
