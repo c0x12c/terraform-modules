@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.1](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.2.0...terraform-aws-helm-argocd/v2.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **helm-argocd:** keep AppProject destination object types distinct ([#466](https://github.com/c0x12c/terraform-modules/issues/466)) ([0d8b3fc](https://github.com/c0x12c/terraform-modules/commit/0d8b3fcf736e83d900689c8186b384bce004fd0e))
+
 ## [2.2.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.1.0...terraform-aws-helm-argocd/v2.2.0) (2026-12-05)
 
 
