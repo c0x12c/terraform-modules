@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.2.2](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.2.1...terraform-aws-helm-argocd/v2.2.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **helm-argocd:** match the in-cluster destination by server ([#468](https://github.com/c0x12c/terraform-modules/issues/468)) ([2c02968](https://github.com/c0x12c/terraform-modules/commit/2c029683616442e5fc067f45b252a082e583326a))
+
 ## [2.2.1](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.2.0...terraform-aws-helm-argocd/v2.2.1) (2026-12-05)
 
 
