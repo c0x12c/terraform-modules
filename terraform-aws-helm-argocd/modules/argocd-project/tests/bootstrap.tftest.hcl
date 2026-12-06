@@ -30,13 +30,14 @@ run "default_preserves_shared_project" {
     condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(concat(var.destinations, [{
       name      = "in-cluster"
       namespace = var.argocd_namespace
+      server    = "https://kubernetes.default.svc"
     }]))
     error_message = "Default destinations must preserve the supplied destinations and appended Argo CD destination."
   }
 
   # jsonencode hides element type unification, which the provider rejects at plan time.
   assert {
-    condition     = kubernetes_manifest.this.manifest.spec.destinations[1] == { name = "in-cluster", namespace = var.argocd_namespace }
+    condition     = kubernetes_manifest.this.manifest.spec.destinations[1] == { name = "in-cluster", namespace = var.argocd_namespace, server = "https://kubernetes.default.svc" }
     error_message = "The appended Argo CD destination must keep its own object type."
   }
 }
@@ -53,8 +54,8 @@ run "default_preserves_destination_attributes" {
   }
 
   assert {
-    condition     = !contains(keys(kubernetes_manifest.this.manifest.spec.destinations[1]), "server")
-    error_message = "The appended Argo CD destination must not acquire a server key."
+    condition     = kubernetes_manifest.this.manifest.spec.destinations[1].server == "https://kubernetes.default.svc"
+    error_message = "The appended Argo CD destination must match the in-cluster server."
   }
 
   assert {
@@ -66,8 +67,9 @@ run "default_preserves_destination_attributes" {
     condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(concat(var.destinations, [{
       name      = "in-cluster"
       namespace = var.argocd_namespace
+      server    = "https://kubernetes.default.svc"
     }]))
-    error_message = "Disabled bootstrap mode must preserve the legacy destination shapes exactly."
+    error_message = "Disabled bootstrap mode must keep caller destinations and append the in-cluster destination with its server."
   }
 }
 
@@ -107,6 +109,7 @@ run "enabled_separates_bootstrap_permissions" {
     condition = jsonencode(kubernetes_manifest.bootstrap[0].manifest.spec.destinations) == jsonencode([{
       name      = "in-cluster"
       namespace = var.argocd_namespace
+      server    = "https://kubernetes.default.svc"
     }])
     error_message = "Bootstrap must target only the in-cluster Argo CD namespace."
   }
