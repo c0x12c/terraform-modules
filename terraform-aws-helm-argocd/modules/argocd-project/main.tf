@@ -1,4 +1,7 @@
 locals {
+  # Matching by server as well as name keeps the destination valid when two cluster secrets share this URL.
+  in_cluster_server = "https://kubernetes.default.svc"
+
   predefined_rules = {
     admin = [
       "applications, *",
@@ -65,6 +68,7 @@ resource "kubernetes_manifest" "this" {
           [for i in range(var.bootstrap_project_enabled ? 0 : 1) : {
             name      = "in-cluster"
             namespace = var.argocd_namespace
+            server    = local.in_cluster_server
           }]
         )
         roles = [
@@ -120,6 +124,7 @@ resource "kubernetes_manifest" "bootstrap" {
       destinations = [{
         name      = "in-cluster"
         namespace = var.argocd_namespace
+        server    = local.in_cluster_server
       }]
       namespaceResourceWhitelist = [{
         group = "argoproj.io"
