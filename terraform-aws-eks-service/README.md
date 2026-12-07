@@ -72,8 +72,9 @@ import {
 }
 ```
 
-Do the same for `kubernetes_namespace.this[0]` (id `<namespace>`) and `kubernetes_secret.this[0]`
-(id `<namespace>/<service-name>-env-var`) when they exist in state. Callers below 0.3.0 must apply
+Do the same for `kubernetes_namespace` (import to `.this[0]`, id `<namespace>`) and `kubernetes_secret`
+(import to `.this[0]`, id `<namespace>/<service-name>-env-var`) when they exist in state. `removed`
+takes the resource address without an index. Callers below 0.3.0 must apply
 0.3.0 first, because its `moved` block to `kubernetes_secret.this[0]` is gone.
 
 ## Examples

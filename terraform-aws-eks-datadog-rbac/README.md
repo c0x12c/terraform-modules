@@ -24,7 +24,7 @@ old address and import the same ClusterRole in the caller's root module:
 
 ```hcl
 removed {
-  from = module.datadog_rbac.kubernetes_cluster_role.datadog_agent[0]
+  from = module.datadog_rbac.kubernetes_cluster_role.datadog_agent
   lifecycle { destroy = false }
 }
 
