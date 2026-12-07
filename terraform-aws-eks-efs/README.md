@@ -26,7 +26,7 @@ module "eks_efs" {
 
 ## Upgrading
 
-2.0.0 renames `kubernetes_storage_class.this` to `kubernetes_storage_class_v1.this`. The provider
+1.1.0 renames `kubernetes_storage_class.this` to `kubernetes_storage_class_v1.this`. The provider
 cannot `moved` across these types, so forget the old address and import the same StorageClass in the
 caller's root module. Nothing in the cluster changes.
 

@@ -1,8 +1,8 @@
 # Upgrading terraform-aws-helm-argocd
 
-## 3.0.0
+## 2.3.0
 
-3.0.0 renames the `kubernetes_secret` resources `github_app`, `repository` and
+2.3.0 renames the `kubernetes_secret` resources `github_app`, `repository` and
 `external_github_oauth` to `kubernetes_secret_v1`. The chart and its values do not change. The
 provider cannot `moved` across these types, so for each instance in state, forget the old address
 and import the same Secret in the caller's root module. Nothing in the cluster changes.
