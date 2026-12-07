@@ -101,7 +101,7 @@ webhook one.
 
 ## Upgrading
 
-2.0.0 and 3.0.0 are breaking. Read [docs/upgrading.md](docs/upgrading.md) before bumping.
+2.0.0 and 2.3.0 are breaking. Read [docs/upgrading.md](docs/upgrading.md) before bumping.
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
