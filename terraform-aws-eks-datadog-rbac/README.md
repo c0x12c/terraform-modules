@@ -18,7 +18,7 @@ module "datadog_rbac" {
 
 ## Upgrading
 
-2.0.0 renames `kubernetes_cluster_role.datadog_agent` to `kubernetes_cluster_role_v1.datadog_agent`.
+1.3.0 renames `kubernetes_cluster_role.datadog_agent` to `kubernetes_cluster_role_v1.datadog_agent`.
 Callers with `create_datadog_agent_cluster_role = false` have nothing to migrate. Otherwise forget the
 old address and import the same ClusterRole in the caller's root module:
 
