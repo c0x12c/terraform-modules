@@ -54,6 +54,29 @@ module "eks_service" {
 }
 ```
 
+## Upgrading
+
+0.4.0 renames `kubernetes_namespace`, `kubernetes_config_map` and `kubernetes_secret` to their `_v1`
+types. The provider cannot `moved` across these types, so forget the old address and import the same
+object in the caller's root module. Nothing in the cluster changes.
+
+```hcl
+removed {
+  from = module.my_service.kubernetes_config_map.this
+  lifecycle { destroy = false }
+}
+
+import {
+  to = module.my_service.kubernetes_config_map_v1.this
+  id = "<namespace>/<service-name>-config-map"
+}
+```
+
+Do the same for `kubernetes_namespace` (import to `.this[0]`, id `<namespace>`) and `kubernetes_secret`
+(import to `.this[0]`, id `<namespace>/<service-name>-env-var`) when they exist in state. `removed`
+takes the resource address without an index. Callers below 0.3.0 must apply
+0.3.0 first, because its `moved` block to `kubernetes_secret.this[0]` is gone.
+
 ## Examples
 
 - [Example](./examples/complete/)
@@ -70,8 +93,8 @@ module "eks_service" {
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.69.1 |
-| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | 3.3.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.75.0 |
+| <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | >= 2.33 |
 
 ## Modules
 
@@ -85,9 +108,9 @@ No modules.
 | [aws_iam_role_policy_attachment.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role_policy_attachment) | resource |
 | [aws_route53_record.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/route53_record) | resource |
 | [kubernetes_annotations.default](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/annotations) | resource |
-| [kubernetes_config_map.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/config_map) | resource |
-| [kubernetes_namespace.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace) | resource |
-| [kubernetes_secret.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret) | resource |
+| [kubernetes_config_map_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/config_map_v1) | resource |
+| [kubernetes_namespace_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/namespace_v1) | resource |
+| [kubernetes_secret_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/secret_v1) | resource |
 | [kubernetes_service_account_v1.this](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/service_account_v1) | resource |
 | [aws_iam_policy_document.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document) | data source |
 | [aws_lb_hosted_zone_id.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/lb_hosted_zone_id) | data source |

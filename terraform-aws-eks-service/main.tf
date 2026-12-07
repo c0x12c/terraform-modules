@@ -81,7 +81,7 @@ data "aws_iam_policy_document" "this" {
   }
 }
 
-resource "kubernetes_namespace" "this" {
+resource "kubernetes_namespace_v1" "this" {
   count = try(data.kubernetes_namespace_v1.existing.metadata.0.name) != var.service.namespace || var.create_kubernetes_namespace ? 1 : 0
 
   metadata {
@@ -89,8 +89,8 @@ resource "kubernetes_namespace" "this" {
   }
 }
 
-resource "kubernetes_config_map" "this" {
-  depends_on = [kubernetes_namespace.this]
+resource "kubernetes_config_map_v1" "this" {
+  depends_on = [kubernetes_namespace_v1.this]
   metadata {
     name      = var.config_map_env_var_name != null ? var.config_map_env_var_name : "${var.service.name}-config-map"
     namespace = var.service.namespace
@@ -99,9 +99,9 @@ resource "kubernetes_config_map" "this" {
   data = var.service.config_map != null ? var.service.config_map : {}
 }
 
-resource "kubernetes_secret" "this" {
+resource "kubernetes_secret_v1" "this" {
   count      = var.create_secret ? 1 : 0
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
   metadata {
     name      = var.secret_env_var_name != null ? var.secret_env_var_name : "${var.service.name}-env-var"
     namespace = var.service.namespace
@@ -110,11 +110,6 @@ resource "kubernetes_secret" "this" {
   data = var.service.secrets
 
   type = "Opaque"
-}
-
-moved {
-  from = kubernetes_secret.this
-  to   = kubernetes_secret.this[0]
 }
 
 resource "aws_route53_record" "this" {
@@ -143,7 +138,7 @@ resource "aws_iam_role_policy_attachment" "this" {
 }
 
 resource "kubernetes_service_account_v1" "this" {
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 
   count = var.service.create_service_account ? 1 : 0
   metadata {
@@ -156,7 +151,7 @@ resource "kubernetes_service_account_v1" "this" {
 }
 
 resource "kubernetes_annotations" "default" {
-  depends_on = [kubernetes_namespace.this]
+  depends_on = [kubernetes_namespace_v1.this]
 
   count       = var.service.create_service_account ? 0 : 1
   api_version = "v1"

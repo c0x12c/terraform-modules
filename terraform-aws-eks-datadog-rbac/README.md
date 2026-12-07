@@ -16,6 +16,24 @@ module "datadog_rbac" {
 }
 ```
 
+## Upgrading
+
+2.0.0 renames `kubernetes_cluster_role.datadog_agent` to `kubernetes_cluster_role_v1.datadog_agent`.
+Callers with `create_datadog_agent_cluster_role = false` have nothing to migrate. Otherwise forget the
+old address and import the same ClusterRole in the caller's root module:
+
+```hcl
+removed {
+  from = module.datadog_rbac.kubernetes_cluster_role.datadog_agent
+  lifecycle { destroy = false }
+}
+
+import {
+  to = module.datadog_rbac.kubernetes_cluster_role_v1.datadog_agent[0]
+  id = "datadog-agent" # datadog_agent_cluster_role_name
+}
+```
+
 ## Examples
 
 <!-- BEGIN_TF_DOCS -->
@@ -40,8 +58,8 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [kubernetes_cluster_role.datadog_agent](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/cluster_role) | resource |
 | [kubernetes_cluster_role_binding_v1.datadog_agent](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/cluster_role_binding_v1) | resource |
+| [kubernetes_cluster_role_v1.datadog_agent](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/cluster_role_v1) | resource |
 
 ## Inputs
 

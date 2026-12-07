@@ -9,7 +9,7 @@ resource "helm_release" "this" {
   values           = concat([local.manifest], var.extra_values)
 }
 
-resource "kubernetes_secret" "github_app" {
+resource "kubernetes_secret_v1" "github_app" {
   count = var.create_github_app_secret ? 1 : 0
 
   metadata {
@@ -32,12 +32,7 @@ resource "kubernetes_secret" "github_app" {
   depends_on = [helm_release.this]
 }
 
-moved {
-  from = kubernetes_secret.github_app
-  to   = kubernetes_secret.github_app[0]
-}
-
-resource "kubernetes_secret" "repository" {
+resource "kubernetes_secret_v1" "repository" {
   for_each = toset(var.repositories)
   metadata {
     namespace = var.argocd_namespace
@@ -56,7 +51,7 @@ resource "kubernetes_secret" "repository" {
   depends_on = [helm_release.this]
 }
 
-resource "kubernetes_secret" "external_github_oauth" {
+resource "kubernetes_secret_v1" "external_github_oauth" {
   for_each = toset(keys(var.external_github_oauth_creds))
   metadata {
     namespace = var.argocd_namespace

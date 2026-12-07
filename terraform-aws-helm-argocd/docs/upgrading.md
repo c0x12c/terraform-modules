@@ -1,5 +1,29 @@
 # Upgrading terraform-aws-helm-argocd
 
+## 3.0.0
+
+3.0.0 renames the `kubernetes_secret` resources `github_app`, `repository` and
+`external_github_oauth` to `kubernetes_secret_v1`. The chart and its values do not change. The
+provider cannot `moved` across these types, so for each instance in state, forget the old address
+and import the same Secret in the caller's root module. Nothing in the cluster changes.
+
+```hcl
+removed {
+  from = module.argocd.kubernetes_secret.repository
+  lifecycle { destroy = false }
+}
+
+import {
+  for_each = toset(var.repositories)
+  to       = module.argocd.kubernetes_secret_v1.repository[each.key]
+  id       = "argocd/argocd-${lower(replace(each.key, "/", "-"))}"
+}
+```
+
+`github_app[0]` imports as `<argocd_namespace>/<lower(github_app.secret_name)>` and
+`external_github_oauth["<org>"]` as `<argocd_namespace>/github-oauth-<org>`. Callers below 1.9.0
+must apply 1.9.0 first, because its `moved` block to `kubernetes_secret.github_app[0]` is gone.
+
 ## 2.0.0
 
 2.0.0 moves the default chart from `7.8.26` (Argo CD v2.14.10, end of life since 2025-11-04) to
