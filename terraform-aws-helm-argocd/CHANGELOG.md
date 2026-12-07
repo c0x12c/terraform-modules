@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.2.2...terraform-aws-helm-argocd/v2.3.0) (2026-12-07)
+
+
+### Features
+
+* rename deprecated kubernetes resources to their _v1 types ([#470](https://github.com/c0x12c/terraform-modules/issues/470)) ([da55400](https://github.com/c0x12c/terraform-modules/commit/da55400ad8322e79d307d28f191b21d1b851149d))
+
 ## [2.2.2](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.2.1...terraform-aws-helm-argocd/v2.2.2) (2026-12-06)
 
 

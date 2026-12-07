@@ -30,21 +30,21 @@ module "example" {
 | `terraform-aws-eks-access-entry` | `terraform.c0x12c.com/c0x12c/eks-access-entry/aws` | 0.3.0 | Terraform module which creates Amazon EKS (Kubernetes) resources |
 | `terraform-aws-eks-cloudwatch-logging-fargate` | `terraform.c0x12c.com/c0x12c/eks-cloudwatch-logging-fargate/aws` | 1.0.0 | Terraform Cloudwatch logging module for fargate. |
 | `terraform-aws-eks-cluster` | `terraform.c0x12c.com/c0x12c/eks-cluster/aws` | 1.4.0 | Terraform module which creates Amazon EKS (Kubernetes) resources |
-| `terraform-aws-eks-datadog-rbac` | `terraform.c0x12c.com/c0x12c/eks-datadog-rbac/aws` | 1.2.0 | Terraform Datadog RBAC sub-module. |
+| `terraform-aws-eks-datadog-rbac` | `terraform.c0x12c.com/c0x12c/eks-datadog-rbac/aws` | 1.3.0 | Terraform Datadog RBAC sub-module. |
 | `terraform-aws-eks-efs` | `terraform.c0x12c.com/c0x12c/eks-efs/aws` | 1.1.0 | Terraform EFS sub-module to create EFS resources on AWS. |
 | `terraform-aws-eks-fargate-profile` | `terraform.c0x12c.com/c0x12c/eks-fargate-profile/aws` | 1.0.0 | Configuration in this directory creates a Fargate EKS Profile |
 | `terraform-aws-eks-managed-node-group` | `terraform.c0x12c.com/c0x12c/eks-managed-node-group/aws` | 1.0.1 | Terraform module which creates Amazon EKS (Kubernetes) Managed Node Group (MNG) resources. |
 | `terraform-aws-eks-multi-tenant-alb` | `terraform.c0x12c.com/c0x12c/eks-multi-tenant-alb/aws` | 0.1.0 | Creates a dedicated ALB on EKS that routes per-tenant hosts to services, with optional ACM certificates and... |
 | `terraform-aws-eks-rbac` | `terraform.c0x12c.com/c0x12c/eks-rbac/aws` | 0.1.21 | Reference: [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) |
 | `terraform-aws-eks-redpanda` | `terraform.c0x12c.com/c0x12c/eks-redpanda/aws` | 0.2.1 | This module runs a Redpanda cluster on an existing EKS cluster for several tenants at |
-| `terraform-aws-eks-service` | `terraform.c0x12c.com/c0x12c/eks-service/aws` | 0.3.0 | This module helps configure an 'EKS Service' by creating a correlation set |
+| `terraform-aws-eks-service` | `terraform.c0x12c.com/c0x12c/eks-service/aws` | 0.4.0 | This module helps configure an 'EKS Service' by creating a correlation set |
 | `terraform-aws-elasticache` | `terraform.c0x12c.com/c0x12c/elasticache/aws` | 0.8.0 | Terraform module which creates Elasticache resources on AWS. |
 | `terraform-aws-eventbridge-slack-notification` | `terraform.c0x12c.com/c0x12c/eventbridge-slack-notification/aws` | 1.3.1 | This module creates a reusable notification system that sends AWS EventBridge events to Slack using Lambda. |
 | `terraform-aws-github-oidc` | `terraform.c0x12c.com/c0x12c/github-oidc/aws` | 1.1.0 | This [Terraform](https://www.terraform.io/) module manages OpenID Connect (OIDC) integration |
 | `terraform-aws-github-self-hosted-runners` | `terraform.c0x12c.com/c0x12c/github-self-hosted-runners/aws` | 0.1.66 | Terraform module which creates resources for managing GitHub Actions Self-Hosted Runners on AWS. |
 | `terraform-aws-guardduty` | `terraform.c0x12c.com/c0x12c/guardduty/aws` | 0.1.23 | Terraform module which creates GuardDuty resources on AWS. |
 | `terraform-aws-health-notification` | `terraform.c0x12c.com/c0x12c/health-notification/aws` | 0.4.0 | Delivers AWS Health Dashboard events to Slack, email, or any SNS subscriber. |
-| `terraform-aws-helm-argocd` | `terraform.c0x12c.com/c0x12c/helm-argocd/aws` | 2.2.2 | Terraform module which install an ArgoCD to EKS cluster and configure the necessary role and permissions. |
+| `terraform-aws-helm-argocd` | `terraform.c0x12c.com/c0x12c/helm-argocd/aws` | 2.3.0 | Terraform module which install an ArgoCD to EKS cluster and configure the necessary role and permissions. |
 | `terraform-aws-helm-aws-lb-controller` | `terraform.c0x12c.com/c0x12c/helm-aws-lb-controller/aws` | 1.2.1 | Terraform module which install an ALB Controller to EKS cluster and configure the necessary role and permis... |
 | `terraform-aws-helm-datadog` | `terraform.c0x12c.com/c0x12c/helm-datadog/aws` | 0.11.0 | This module helps install and configure Datadog agents for EKS cluster via Helm chart. |
 | `terraform-aws-helm-devlake` | `terraform.c0x12c.com/c0x12c/helm-devlake/aws` | 0.2.0 | Installs and configures Apache DevLake on an EKS cluster via its Helm chart. |
