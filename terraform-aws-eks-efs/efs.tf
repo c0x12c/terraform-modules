@@ -39,7 +39,7 @@ resource "aws_efs_mount_target" "mount_target" {
   ]
 }
 
-resource "kubernetes_storage_class" "this" {
+resource "kubernetes_storage_class_v1" "this" {
   metadata {
     name = var.efs_storage_class_name
   }
