@@ -13,7 +13,7 @@ updates:
       prefix: chore
       include: scope
 
-  # publish_module.py deps (registry-register.yml first-time registrations)
+  # publish_module.py deps (first-time registrations)
   - package-ecosystem: pip
     directory: /set-up-repositories
     schedule:
