@@ -87,9 +87,10 @@ resource "aws_eks_addon" "coredns_fargate" {
     nodeSelector   = var.coredns.node_selector
     tolerations    = var.coredns.tolerations
     podAnnotations = merge({ "eks.amazonaws.com/compute-type" = "ec2" }, var.coredns.pod_annotations)
-    }) : jsonencode({
-    computeType = "fargate"
-  })
+    }) : jsonencode(merge(
+    { computeType = "fargate" },
+    length(var.coredns.pod_annotations) > 0 ? { podAnnotations = var.coredns.pod_annotations } : {}
+  ))
 
   depends_on = [aws_eks_cluster.master, module.eks_managed_node_group, module.fargate_profile]
 }

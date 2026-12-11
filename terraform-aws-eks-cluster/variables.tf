@@ -323,7 +323,7 @@ variable "enabled_karpenter" {
 }
 
 variable "coredns" {
-  description = "Configuration for CoreDNS add-on. On EC2 clusters, pod_annotations is sent as podAnnotations only when non-empty. On Fargate clusters, the non-empty node_selector branch always adds the eks.amazonaws.com/compute-type = ec2 pod annotation, with caller pod_annotations merged on top."
+  description = "Configuration for CoreDNS add-on. pod_annotations applies in every mode and is sent as podAnnotations only when non-empty. On Fargate clusters, the non-empty node_selector branch always adds the eks.amazonaws.com/compute-type = ec2 pod annotation, with caller pod_annotations merged on top."
   type = object({
     replica_count   = optional(number, 1)
     node_selector   = optional(map(string), {})
