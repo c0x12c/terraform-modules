@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.4.0...terraform-aws-eks-cluster/v1.5.0) (2026-12-11)
+
+
+### Features
+
+* **terraform-aws-eks-cluster:** per-node-group subnets and EC2 placement for CoreDNS and metrics-server on Fargate clusters ([#479](https://github.com/c0x12c/terraform-modules/issues/479)) ([860f30d](https://github.com/c0x12c/terraform-modules/commit/860f30dcd489982148617699bb7200f032d1f325))
+
 ## [1.4.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.3.0...terraform-aws-eks-cluster/v1.4.0) (2026-11-23)
 
 
