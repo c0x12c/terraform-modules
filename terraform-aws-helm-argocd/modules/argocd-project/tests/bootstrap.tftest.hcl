@@ -27,11 +27,10 @@ run "default_preserves_shared_project" {
   }
 
   assert {
-    condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(concat(var.destinations, [{
-      name      = "in-cluster"
-      namespace = var.argocd_namespace
-      server    = "https://kubernetes.default.svc"
-    }]))
+    condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode([
+      { name = "in-cluster", namespace = "workloads" },
+      { name = "in-cluster", namespace = var.argocd_namespace, server = "https://kubernetes.default.svc" },
+    ])
     error_message = "Default destinations must preserve the supplied destinations and appended Argo CD destination."
   }
 
@@ -59,16 +58,15 @@ run "default_preserves_destination_attributes" {
   }
 
   assert {
-    condition     = jsonencode(kubernetes_manifest.this.manifest.spec.destinations[0]) == jsonencode(var.destinations[0])
-    error_message = "Caller destination attributes must remain unchanged."
+    condition     = jsonencode(kubernetes_manifest.this.manifest.spec.destinations[0]) == jsonencode({ namespace = "workloads", server = "https://workloads.example.com" })
+    error_message = "Caller destination attributes must remain unchanged, without null attributes."
   }
 
   assert {
-    condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(concat(var.destinations, [{
-      name      = "in-cluster"
-      namespace = var.argocd_namespace
-      server    = "https://kubernetes.default.svc"
-    }]))
+    condition = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode([
+      { namespace = "workloads", server = "https://workloads.example.com" },
+      { name = "in-cluster", namespace = var.argocd_namespace, server = "https://kubernetes.default.svc" },
+    ])
     error_message = "Disabled bootstrap mode must keep caller destinations and append the in-cluster destination with its server."
   }
 }
@@ -133,7 +131,7 @@ run "enabled_separates_bootstrap_permissions" {
   }
 
   assert {
-    condition     = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode(var.destinations)
+    condition     = jsonencode(kubernetes_manifest.this.manifest.spec.destinations) == jsonencode([{ name = "in-cluster", namespace = "workloads" }])
     error_message = "Workload destinations must exactly match the supplied destinations."
   }
 

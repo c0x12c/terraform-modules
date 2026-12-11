@@ -38,6 +38,15 @@ locals {
     local.predefined_group,
     var.custom_group_roles
   )
+
+  # kubernetes_manifest plans a null attribute as unknown and the API server never stores it, so nulls diff on every plan.
+  destinations = [for d in var.destinations : { for k, v in d : k => v if v != null }]
+
+  sync_policy = merge(
+    var.sync_policy.automated == null ? {} : { automated = { for k, v in var.sync_policy.automated : k => v if v != null } },
+    var.sync_policy.syncOptions == null ? {} : { syncOptions = var.sync_policy.syncOptions },
+    var.sync_policy.retry == null ? {} : { retry = { for k, v in var.sync_policy.retry : k => v if v != null } },
+  )
 }
 
 
@@ -64,7 +73,7 @@ resource "kubernetes_manifest" "this" {
         description = var.description
         sourceRepos = var.source_repos
         destinations = concat(
-          var.destinations,
+          local.destinations,
           [for i in range(var.bootstrap_project_enabled ? 0 : 1) : {
             name      = "in-cluster"
             namespace = var.argocd_namespace
@@ -172,7 +181,7 @@ resource "kubernetes_manifest" "app" {
         namespace = var.argocd_namespace
       }
 
-      syncPolicy = var.sync_policy
+      syncPolicy = local.sync_policy
     }
   }
 
