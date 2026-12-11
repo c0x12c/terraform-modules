@@ -323,10 +323,11 @@ variable "enabled_karpenter" {
 }
 
 variable "coredns" {
-  description = "Configuration for CoreDNS add-on. With compute_type = \"fargate\", a non-empty node_selector places CoreDNS on the matching EC2 nodes instead of Fargate."
+  description = "Configuration for CoreDNS add-on. pod_annotations applies in every mode and is sent as podAnnotations only when non-empty. On Fargate clusters, the non-empty node_selector branch always adds the eks.amazonaws.com/compute-type = ec2 pod annotation, with caller pod_annotations merged on top."
   type = object({
-    replica_count = optional(number, 1)
-    node_selector = optional(map(string), {})
+    replica_count   = optional(number, 1)
+    node_selector   = optional(map(string), {})
+    pod_annotations = optional(map(string), {})
     tolerations = optional(list(object({
       key      = string
       operator = string
@@ -335,9 +336,10 @@ variable "coredns" {
     })), [])
   })
   default = {
-    replica_count = 1
-    node_selector = {}
-    tolerations   = []
+    replica_count   = 1
+    node_selector   = {}
+    pod_annotations = {}
+    tolerations     = []
   }
 }
 

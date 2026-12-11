@@ -60,11 +60,14 @@ resource "aws_eks_addon" "coredns_ec2" {
   resolve_conflicts_on_update = "OVERWRITE"
   resolve_conflicts_on_create = "OVERWRITE"
 
-  configuration_values = jsonencode({
-    replicaCount = var.coredns.replica_count
-    nodeSelector = var.coredns.node_selector
-    tolerations  = var.coredns.tolerations
-  })
+  configuration_values = jsonencode(merge(
+    {
+      replicaCount = var.coredns.replica_count
+      nodeSelector = var.coredns.node_selector
+      tolerations  = var.coredns.tolerations
+    },
+    length(var.coredns.pod_annotations) > 0 ? { podAnnotations = var.coredns.pod_annotations } : {}
+  ))
 
   depends_on = [aws_eks_cluster.master, module.eks_managed_node_group]
 }
@@ -78,15 +81,16 @@ resource "aws_eks_addon" "coredns_fargate" {
   resolve_conflicts_on_update = "OVERWRITE"
   resolve_conflicts_on_create = "OVERWRITE"
 
-  # Omitting computeType makes the add-on set the eks.amazonaws.com/compute-type: ec2
-  # pod annotation, which keeps CoreDNS off Fargate profiles and on the selected nodes.
+  # A kube-system Fargate profile captures CoreDNS unless its pods carry eks.amazonaws.com/compute-type: ec2.
   configuration_values = length(var.coredns.node_selector) > 0 ? jsonencode({
-    replicaCount = var.coredns.replica_count
-    nodeSelector = var.coredns.node_selector
-    tolerations  = var.coredns.tolerations
-    }) : jsonencode({
-    computeType = "fargate"
-  })
+    replicaCount   = var.coredns.replica_count
+    nodeSelector   = var.coredns.node_selector
+    tolerations    = var.coredns.tolerations
+    podAnnotations = merge({ "eks.amazonaws.com/compute-type" = "ec2" }, var.coredns.pod_annotations)
+    }) : jsonencode(merge(
+    { computeType = "fargate" },
+    length(var.coredns.pod_annotations) > 0 ? { podAnnotations = var.coredns.pod_annotations } : {}
+  ))
 
   depends_on = [aws_eks_cluster.master, module.eks_managed_node_group, module.fargate_profile]
 }
