@@ -81,15 +81,13 @@ resource "aws_eks_addon" "coredns_fargate" {
   resolve_conflicts_on_update = "OVERWRITE"
   resolve_conflicts_on_create = "OVERWRITE"
 
-  # A kube-system Fargate profile still captures CoreDNS unless pod_annotations sets eks.amazonaws.com/compute-type: ec2.
-  configuration_values = length(var.coredns.node_selector) > 0 ? jsonencode(merge(
-    {
-      replicaCount = var.coredns.replica_count
-      nodeSelector = var.coredns.node_selector
-      tolerations  = var.coredns.tolerations
-    },
-    length(var.coredns.pod_annotations) > 0 ? { podAnnotations = var.coredns.pod_annotations } : {}
-    )) : jsonencode({
+  # A kube-system Fargate profile captures CoreDNS unless its pods carry eks.amazonaws.com/compute-type: ec2.
+  configuration_values = length(var.coredns.node_selector) > 0 ? jsonencode({
+    replicaCount   = var.coredns.replica_count
+    nodeSelector   = var.coredns.node_selector
+    tolerations    = var.coredns.tolerations
+    podAnnotations = merge({ "eks.amazonaws.com/compute-type" = "ec2" }, var.coredns.pod_annotations)
+    }) : jsonencode({
     computeType = "fargate"
   })
 
