@@ -88,7 +88,7 @@ resource "aws_eks_addon" "coredns_fargate" {
     computeType = "fargate"
   })
 
-  depends_on = [aws_eks_cluster.master, module.fargate_profile]
+  depends_on = [aws_eks_cluster.master, module.eks_managed_node_group, module.fargate_profile]
 }
 
 data "aws_eks_addon_version" "efs_csi_driver_latest" {
