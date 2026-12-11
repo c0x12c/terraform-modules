@@ -78,7 +78,13 @@ resource "aws_eks_addon" "coredns_fargate" {
   resolve_conflicts_on_update = "OVERWRITE"
   resolve_conflicts_on_create = "OVERWRITE"
 
-  configuration_values = jsonencode({
+  # Omitting computeType makes the add-on set the eks.amazonaws.com/compute-type: ec2
+  # pod annotation, which keeps CoreDNS off Fargate profiles and on the selected nodes.
+  configuration_values = length(var.coredns.node_selector) > 0 ? jsonencode({
+    replicaCount = var.coredns.replica_count
+    nodeSelector = var.coredns.node_selector
+    tolerations  = var.coredns.tolerations
+    }) : jsonencode({
     computeType = "fargate"
   })
 
@@ -150,13 +156,16 @@ resource "aws_eks_addon" "metrics_server" {
   resolve_conflicts_on_update = "OVERWRITE"
   resolve_conflicts_on_create = "OVERWRITE"
 
-  configuration_values = jsonencode({
-    nodeSelector = var.metrics_server.node_selector
-    tolerations  = var.metrics_server.tolerations
-  })
+  # podAnnotations is added only when set so existing callers render the same JSON.
+  configuration_values = jsonencode(merge(
+    {
+      nodeSelector = var.metrics_server.node_selector
+      tolerations  = var.metrics_server.tolerations
+    },
+    length(var.metrics_server.pod_annotations) > 0 ? { podAnnotations = var.metrics_server.pod_annotations } : {}
+  ))
 
-  # Wait on both compute backends so the add-on isn't created while its pods are
-  # unschedulable: EC2 node group and/or the Fargate profile (pure-Fargate
-  # clusters, mirroring coredns_fargate). Whichever isn't in use is a no-op dep.
+  # Wait on both compute backends so pods are schedulable on EC2 nodes or a Fargate
+  # profile; whichever is not in use is a no-op dependency.
   depends_on = [aws_eks_cluster.master, module.eks_managed_node_group, module.fargate_profile]
 }

@@ -5,7 +5,7 @@ module "eks_managed_node_group" {
 
   name         = each.value.node_group_name
   cluster_name = aws_eks_cluster.master.name
-  subnet_ids   = var.private_subnet_ids
+  subnet_ids   = coalesce(each.value.subnet_ids, var.private_subnet_ids)
 
   min_size           = each.value.min_size
   max_size           = each.value.max_size
