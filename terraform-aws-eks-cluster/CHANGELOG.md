@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.1](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.5.0...terraform-aws-eks-cluster/v1.5.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **terraform-aws-eks-cluster:** annotate CoreDNS for EC2 when placed on nodes in a Fargate cluster ([#481](https://github.com/c0x12c/terraform-modules/issues/481)) ([551b55c](https://github.com/c0x12c/terraform-modules/commit/551b55c4af80515d943b00f1e9ecfe1cdb89f666))
+
 ## [1.5.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.4.0...terraform-aws-eks-cluster/v1.5.0) (2026-12-11)
 
 
