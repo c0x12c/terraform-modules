@@ -135,10 +135,11 @@ variable "efs_filesystem_name" {
 }
 
 variable "node_groups" {
-  description = "Key-value mapping of Kubernetes node groups attributes"
+  description = "Key-value mapping of Kubernetes node groups attributes. subnet_ids places a node group on its own subnets; null uses private_subnet_ids."
   default     = {}
   type = map(object({
     node_group_name = string
+    subnet_ids      = optional(list(string))
     disk_size       = number
     instance_types  = list(string)
     desired_size    = number
@@ -239,10 +240,8 @@ variable "addons_vpc_cni_version" {
   default     = null
 }
 
-# Passthrough for the vpc-cni addon's `env` block (e.g. WARM_ENI_TARGET, WARM_IP_TARGET,
-# MINIMUM_IP_TARGET to tune ENI/IP pre-allocation on IP-constrained subnets) and the add-on's
-# top-level enableNetworkPolicy switch (schema strings "true"/"false", not an env var).
-# Empty env and a null flag avoid changing existing add-on configuration by default.
+# env tunes ENI/IP pre-allocation on IP-constrained subnets; enableNetworkPolicy is a top-level
+# add-on switch. Empty env and a null flag leave existing add-on configuration unchanged.
 variable "vpc_cni" {
   description = "Configuration for the VPC CNI add-on"
   type = object({
@@ -254,9 +253,8 @@ variable "vpc_cni" {
     env                   = {}
     enable_network_policy = null
   }
-  # Guards against a caller explicitly forwarding `vpc_cni = null` (variables are nullable by
-  # default; the object default above only fills in when the whole variable is omitted, not
-  # when null is passed explicitly) - keeps the passthrough safe for wrapper modules.
+  # The default only applies when the variable is omitted, so reject an explicit null
+  # forwarded by wrapper modules.
   nullable = false
 }
 
@@ -325,7 +323,7 @@ variable "enabled_karpenter" {
 }
 
 variable "coredns" {
-  description = "Configuration for CoreDNS add-on"
+  description = "Configuration for CoreDNS add-on. With compute_type = \"fargate\", a non-empty node_selector places CoreDNS on the matching EC2 nodes instead of Fargate."
   type = object({
     replica_count = optional(number, 1)
     node_selector = optional(map(string), {})
@@ -375,9 +373,10 @@ variable "addons_metrics_server_version" {
 }
 
 variable "metrics_server" {
-  description = "Configuration for the metrics-server add-on"
+  description = "Configuration for the metrics-server add-on. pod_annotations is sent as podAnnotations only when non-empty."
   type = object({
-    node_selector = optional(map(string), {})
+    node_selector   = optional(map(string), {})
+    pod_annotations = optional(map(string), {})
     tolerations = optional(list(object({
       key      = string
       operator = string
@@ -386,8 +385,9 @@ variable "metrics_server" {
     })), [])
   })
   default = {
-    node_selector = {}
-    tolerations   = []
+    node_selector   = {}
+    pod_annotations = {}
+    tolerations     = []
   }
 }
 
