@@ -23,8 +23,8 @@ run "unset_attributes_are_omitted" {
   }
 
   assert {
-    condition     = length(keys(kubernetes_manifest.app.manifest.spec.syncPolicy)) == 0
-    error_message = "A default sync_policy must render as an empty syncPolicy, not null fields."
+    condition     = !contains(keys(kubernetes_manifest.app.manifest.spec), "syncPolicy")
+    error_message = "A default sync_policy must omit syncPolicy: kubernetes_manifest sends an empty object as null, which the Application CRD rejects."
   }
 }
 

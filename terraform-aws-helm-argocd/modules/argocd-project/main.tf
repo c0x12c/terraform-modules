@@ -164,7 +164,8 @@ resource "kubernetes_manifest" "app" {
       namespace = var.argocd_namespace
     }
 
-    spec = {
+    # An empty syncPolicy goes out as null, which the Application CRD rejects, so omit it.
+    spec = merge({
       project = var.bootstrap_project_enabled ? kubernetes_manifest.bootstrap[0].manifest.metadata.name : var.project_name
 
       source = {
@@ -180,9 +181,7 @@ resource "kubernetes_manifest" "app" {
         name      = "in-cluster"
         namespace = var.argocd_namespace
       }
-
-      syncPolicy = local.sync_policy
-    }
+    }, { for k, v in { syncPolicy = local.sync_policy } : k => v if length(v) > 0 })
   }
 
   computed_fields = [
