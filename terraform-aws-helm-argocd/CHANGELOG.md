@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.2](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.3.1...terraform-aws-helm-argocd/v2.3.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **helm-argocd:** omit an empty syncPolicy from the argocd-project Application ([#485](https://github.com/c0x12c/terraform-modules/issues/485)) ([e192832](https://github.com/c0x12c/terraform-modules/commit/e19283259a443169483e462c012db0bd03976e8c))
+
 ## [2.3.1](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-helm-argocd/v2.3.0...terraform-aws-helm-argocd/v2.3.1) (2026-12-11)
 
 
