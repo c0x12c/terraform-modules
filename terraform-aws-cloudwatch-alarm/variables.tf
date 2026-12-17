@@ -102,6 +102,15 @@ variable "alarms" {
 
   validation {
     condition = alltrue([
+      for alarm in values(var.alarms) : length(alarm.metric_queries) > 0 || (
+        alarm.namespace != null && alarm.period != null && alarm.statistic != null
+      )
+    ])
+    error_message = "An alarm without `metric_queries` sets `namespace`, `period` and `statistic`."
+  }
+
+  validation {
+    condition = alltrue([
       for alarm in values(var.alarms) : length(alarm.metric_queries) == 0 || (
         alarm.namespace == null && alarm.period == null && alarm.statistic == null && length(alarm.dimensions) == 0
       )

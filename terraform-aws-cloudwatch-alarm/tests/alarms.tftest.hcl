@@ -194,6 +194,26 @@ run "rejects_alarm_without_a_metric" {
   expect_failures = [var.alarms]
 }
 
+run "rejects_single_metric_alarm_without_namespace_or_period" {
+  command = plan
+
+  variables {
+    alarms = {
+      partial = {
+        name                = "partial"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        metric_name         = "CPUUtilization"
+        statistic           = "Average"
+      }
+    }
+  }
+
+  expect_failures = [var.alarms]
+}
+
 run "rejects_alarm_level_namespace_with_metric_queries" {
   command = plan
 
