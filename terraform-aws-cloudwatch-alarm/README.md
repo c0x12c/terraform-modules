@@ -10,10 +10,10 @@ module "cloudwatch-alarm" {
   version = "0.9.0"
 
   emails         = ["example-email"]
-  sns_topic_name = "dev-cloudwatch-alarms"
+  sns_topic_name = "acme-dev-cloudwatch-alarms"
   alarms = {
     CPUUtilization = {
-      name                = "example-alarm"
+      name                = "acme-dev-cpu-utilization"
       description         = "example"
       comparison_operator = "example-comparison"
       evaluation_periods  = "1"
@@ -42,7 +42,7 @@ module "quota_alarms" {
 
   alarms = {
     fargate_vcpu = {
-      name                = "fargate-vcpu-quota"
+      name                = "acme-prod-fargate-vcpu-quota"
       description         = "Fargate On-Demand vCPU use is at or above 80% of the quota."
       comparison_operator = "GreaterThanOrEqualToThreshold"
       evaluation_periods  = "3"
@@ -69,6 +69,16 @@ module "quota_alarms" {
   }
 }
 ```
+
+## Naming
+
+The module names the alarms and the topic exactly as given in `alarms[*].name` and
+`sns_topic_name`; it adds no prefix, because the project and environment belong to the caller.
+Start each name with `<project>-<env>-`, as above, so the names of one project and environment
+share a prefix for `describe-alarms --alarm-name-prefix`, IAM resource patterns and the console
+search. Choose the names before the first apply: changing an alarm name or a topic name replaces
+the resource, and a replaced topic loses its subscriptions. For the same reason the default topic
+name stays `Cloudwatch-Alarm-notification`.
 
 ## Examples
 

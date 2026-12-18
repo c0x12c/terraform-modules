@@ -1,8 +1,13 @@
+locals {
+  # <project>-<env>; every name below starts with it.
+  name_prefix = "acme-dev"
+}
+
 module "cloudwatch_alarm" {
   source = "../../"
 
   emails         = ["example-email"]
-  sns_topic_name = "dev-cloudwatch-alarms"
+  sns_topic_name = "${local.name_prefix}-cloudwatch-alarms"
 
   # Post recoveries and data gaps too, not only breaches.
   notify_on_ok                = true
@@ -10,7 +15,7 @@ module "cloudwatch_alarm" {
 
   alarms = {
     CPUUtilization = {
-      name                = "example-alarm"
+      name                = "${local.name_prefix}-cpu-utilization"
       description         = "example"
       comparison_operator = "example-comparison"
       evaluation_periods  = "1"
@@ -23,7 +28,7 @@ module "cloudwatch_alarm" {
 
     # A metric with dimensions the module does not derive from a namespace-specific field.
     NatGatewayErrorPorts = {
-      name                = "example-nat-gateway-error-port-allocation"
+      name                = "${local.name_prefix}-nat-gateway-error-port-allocation"
       description         = "The NAT gateway could not allocate a source port."
       comparison_operator = "GreaterThanThreshold"
       evaluation_periods  = "1"
@@ -38,7 +43,7 @@ module "cloudwatch_alarm" {
 
     # Metric math: Fargate On-Demand vCPU use as a percentage of the quota AWS applies.
     FargateVcpuQuota = {
-      name                = "example-fargate-vcpu-quota"
+      name                = "${local.name_prefix}-fargate-vcpu-quota"
       description         = "Fargate On-Demand vCPU use is at or above 80% of the quota."
       comparison_operator = "GreaterThanOrEqualToThreshold"
       evaluation_periods  = "3"
