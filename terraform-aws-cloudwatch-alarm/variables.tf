@@ -112,10 +112,16 @@ variable "alarms" {
   validation {
     condition = alltrue([
       for alarm in values(var.alarms) : length(alarm.metric_queries) == 0 || (
-        alarm.namespace == null && alarm.period == null && alarm.statistic == null && length(alarm.dimensions) == 0
+        alarm.namespace == null && alarm.period == null && alarm.statistic == null && length(alarm.dimensions) == 0 &&
+        alltrue([
+          for selector in [
+            alarm.queue_name, alarm.alb_name, alarm.target_group_name, alarm.instance_id,
+            alarm.auto_scaling_group, alarm.currency, alarm.linked_account, alarm.identifier,
+          ] : selector == null
+        ])
       )
     ])
-    error_message = "An alarm with `metric_queries` sets `namespace`, `period`, `statistic` and `dimensions` inside each query's `metric`, not on the alarm."
+    error_message = "An alarm with `metric_queries` sets `namespace`, `period`, `statistic` and `dimensions` inside each query's `metric`, not on the alarm, and sets none of `queue_name`, `alb_name`, `target_group_name`, `instance_id`, `auto_scaling_group`, `currency`, `linked_account` or `identifier`: the alarm ignores them."
   }
 
   validation {

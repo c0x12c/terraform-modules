@@ -234,6 +234,26 @@ run "rejects_alarm_level_namespace_with_metric_queries" {
   expect_failures = [var.alarms]
 }
 
+run "rejects_namespace_selector_with_metric_queries" {
+  command = plan
+
+  variables {
+    alarms = {
+      selector = {
+        name                = "selector"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        alb_name            = "app/my-alb/0123456789abcdef"
+        metric_queries      = [{ id = "e", expression = "1", return_data = true }]
+      }
+    }
+  }
+
+  expect_failures = [var.alarms]
+}
+
 run "rejects_query_with_expression_and_metric" {
   command = plan
 
