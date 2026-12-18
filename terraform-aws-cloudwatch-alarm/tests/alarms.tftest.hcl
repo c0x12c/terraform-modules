@@ -300,6 +300,58 @@ run "rejects_two_queries_returning_data" {
   expect_failures = [var.alarms]
 }
 
+run "rejects_metric_returning_data_beside_an_expression" {
+  command = plan
+
+  variables {
+    alarms = {
+      raw = {
+        name                = "raw"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        metric_queries = [
+          {
+            id          = "usage"
+            return_data = true
+            metric      = { metric_name = "ResourceCount", namespace = "AWS/Usage", period = 300, stat = "Maximum" }
+          },
+          { id = "percent_of_quota", expression = "usage / SERVICE_QUOTA(usage) * 100", return_data = false },
+        ]
+      }
+    }
+  }
+
+  expect_failures = [var.alarms]
+}
+
+run "single_metric_query_returns_its_metric" {
+  command = plan
+
+  variables {
+    alarms = {
+      single = {
+        name                = "single"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        metric_queries = [{
+          id          = "usage"
+          return_data = true
+          metric      = { metric_name = "ResourceCount", namespace = "AWS/Usage", period = 300, stat = "Maximum" }
+        }]
+      }
+    }
+  }
+
+  assert {
+    condition     = length(aws_cloudwatch_metric_alarm.this["single"].metric_query) == 1
+    error_message = "An alarm whose only query is a metric returns that metric; the expression rule does not apply."
+  }
+}
+
 run "rejects_unknown_treat_missing_data" {
   command = plan
 

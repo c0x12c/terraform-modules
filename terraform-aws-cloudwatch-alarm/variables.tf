@@ -142,6 +142,17 @@ variable "alarms" {
     error_message = "Exactly one entry in an alarm's `metric_queries` sets `return_data = true`."
   }
 
+  # CloudWatch alarms on the expression that returns data; a metric may return data only when the
+  # alarm has no expression, as in a single cross-account metric.
+  validation {
+    condition = alltrue([
+      for alarm in values(var.alarms) : length([for query in alarm.metric_queries : query if query.expression != null]) == 0 || alltrue([
+        for query in alarm.metric_queries : query.expression != null if query.return_data == true
+      ])
+    ])
+    error_message = "When an alarm's `metric_queries` has an `expression`, the entry with `return_data = true` is an expression."
+  }
+
   validation {
     condition = alltrue([
       for alarm in values(var.alarms) : contains(["missing", "ignore", "breaching", "notBreaching"], alarm.treat_missing_data)
