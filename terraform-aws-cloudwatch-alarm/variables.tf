@@ -54,7 +54,9 @@ variable "alarms" {
     A map of alarms to create. Each alarm watches either one metric (`metric_name`, `namespace`,
     `period`, `statistic`) or the result of `metric_queries`, such as metric math.
     `dimensions` is merged over the dimensions the module derives from the namespace-specific fields.
-    In `metric_queries`, each query sets `expression` or `metric`, and exactly one returns data.
+    In `metric_queries`, each query sets `expression` or `metric`, ids are unique, and exactly one
+    returns data: an expression whenever the alarm has one. The namespace-specific fields
+    (`queue_name`, `alb_name`, ...) apply only to single-metric alarms.
   EOT
   type = map(object({
     name                = string
