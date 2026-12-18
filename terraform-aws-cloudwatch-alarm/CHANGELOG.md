@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.9.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-cloudwatch-alarm/v0.8.0...terraform-aws-cloudwatch-alarm/v0.9.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **terraform-aws-cloudwatch-alarm:** metric math alarms, free-form dimensions and OK/INSUFFICIENT_DATA notifications ([#488](https://github.com/c0x12c/terraform-modules/issues/488))
+
+### Features
+
+* **terraform-aws-cloudwatch-alarm:** metric math alarms, free-form dimensions and OK/INSUFFICIENT_DATA notifications ([#488](https://github.com/c0x12c/terraform-modules/issues/488)) ([0611cc9](https://github.com/c0x12c/terraform-modules/commit/0611cc96a8b60006d2cb92b5d1a4784954c81ec8))
+
 ## [0.8.0]() (2025-12-29)
 
 ### BREAKING CHANGES
