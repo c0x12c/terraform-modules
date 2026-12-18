@@ -134,6 +134,22 @@ variable "alarms" {
   }
 
   validation {
+    condition = alltrue(flatten([
+      for alarm in values(var.alarms) : [
+        for query in alarm.metric_queries : can(regex("^[a-z][a-zA-Z0-9_]{0,254}$", query.id))
+      ]
+    ]))
+    error_message = "Each `metric_queries` id starts with a lowercase letter and holds only letters, digits and underscores, up to 255 characters."
+  }
+
+  validation {
+    condition = alltrue([
+      for alarm in values(var.alarms) : length(distinct(alarm.metric_queries[*].id)) == length(alarm.metric_queries)
+    ])
+    error_message = "The ids in an alarm's `metric_queries` are unique."
+  }
+
+  validation {
     condition = alltrue([
       for alarm in values(var.alarms) : length(alarm.metric_queries) == 0 || length([
         for query in alarm.metric_queries : query if query.return_data == true

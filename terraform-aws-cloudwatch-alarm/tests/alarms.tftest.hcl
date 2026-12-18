@@ -352,6 +352,54 @@ run "single_metric_query_returns_its_metric" {
   }
 }
 
+run "rejects_query_id_not_starting_with_a_lowercase_letter" {
+  command = plan
+
+  variables {
+    alarms = {
+      bad_id = {
+        name                = "bad-id"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        metric_queries = [{
+          id          = "Usage_1"
+          return_data = true
+          metric      = { metric_name = "ResourceCount", namespace = "AWS/Usage", period = 300, stat = "Maximum" }
+        }]
+      }
+    }
+  }
+
+  expect_failures = [var.alarms]
+}
+
+run "rejects_duplicate_query_ids" {
+  command = plan
+
+  variables {
+    alarms = {
+      duplicate = {
+        name                = "duplicate"
+        description         = "x"
+        comparison_operator = "GreaterThanThreshold"
+        evaluation_periods  = "1"
+        threshold           = 1
+        metric_queries = [
+          {
+            id     = "usage"
+            metric = { metric_name = "ResourceCount", namespace = "AWS/Usage", period = 300, stat = "Maximum" }
+          },
+          { id = "usage", expression = "FILL(METRICS(), 0)", return_data = true },
+        ]
+      }
+    }
+  }
+
+  expect_failures = [var.alarms]
+}
+
 run "rejects_unknown_treat_missing_data" {
   command = plan
 
