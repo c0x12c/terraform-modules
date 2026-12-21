@@ -1,6 +1,13 @@
 # Changelog
 
 All notable changes to this project will be documented in this file.
+## [1.4.2](https://github.com/c0x12c/terraform-modules/compare/terraform-datadog-aws-monitor/v1.4.1...terraform-datadog-aws-monitor/v1.4.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **terraform-datadog-aws-monitor:** pick up monitors module assets fix ([#493](https://github.com/c0x12c/terraform-modules/issues/493)) ([64ce452](https://github.com/c0x12c/terraform-modules/commit/64ce452fe4ae64705a4f473ba5d008f209a359d4))
+
 ## [1.4.1](https://github.com/c0x12c/terraform-modules/compare/terraform-datadog-aws-monitor/v1.4.0...terraform-datadog-aws-monitor/v1.4.1) (2026-09-08)
 
 
