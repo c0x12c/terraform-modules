@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.0.2](https://github.com/c0x12c/terraform-modules/compare/terraform-datadog-monitors/v1.0.1...terraform-datadog-monitors/v1.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **terraform-datadog-monitors:** ignore server-managed monitor assets ([#491](https://github.com/c0x12c/terraform-modules/issues/491)) ([b17976d](https://github.com/c0x12c/terraform-modules/commit/b17976d0bbad4218a513e0c675a54b5cf9372097))
+
 ## [1.0.1](https://github.com/c0x12c/terraform-modules/compare/terraform-datadog-monitors/v1.0.0...terraform-datadog-monitors/v1.0.1) (2026-07-23)
 
 
