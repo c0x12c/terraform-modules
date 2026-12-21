@@ -23,7 +23,7 @@ resource "datadog_monitor" "this" {
 
   renotify_interval = each.value.renotify_interval
   # Datadog rejects renotify_statuses unless renotify_interval is set (> 0), so
-  # a monitor with renotify_interval = 0 must not carry statuses — that is how
+  # a monitor with renotify_interval = 0 must not carry statuses - that is how
   # callers disable re-notification.
   renotify_statuses = each.value.renotify_interval > 0 ? ["alert"] : null
 
@@ -33,4 +33,10 @@ resource "datadog_monitor" "this" {
   include_tags             = each.value.enabled_include_tags
   tags                     = concat(["env:${var.environment}", "service:${var.service}"], each.value.additional_tags)
   notification_preset_name = each.value.notification_preset_name
+
+  # Datadog attaches a runbook asset to some monitors (e.g. RDS) that this module
+  # cannot manage; ignoring it avoids a permanent plan diff.
+  lifecycle {
+    ignore_changes = [assets]
+  }
 }
