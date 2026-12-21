@@ -4,7 +4,7 @@
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.8 |
-| <a name="requirement_datadog"></a> [datadog](#requirement\_datadog) | >= 3.46.0 |
+| <a name="requirement_datadog"></a> [datadog](#requirement\_datadog) | >= 3.83.0 |
 
 ## Providers
 
