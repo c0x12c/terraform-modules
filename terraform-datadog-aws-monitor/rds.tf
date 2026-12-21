@@ -1,3 +1,4 @@
+# Datadog-attached runbook assets are ignored by the monitors module, so RDS plans stay clean.
 module "rds" {
   source = "../terraform-datadog-monitors"
 
