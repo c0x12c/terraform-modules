@@ -4,7 +4,7 @@ terraform {
   required_providers {
     datadog = {
       source  = "DataDog/datadog"
-      version = ">= 3.46.0"
+      version = ">= 3.83.0"
     }
   }
 }
