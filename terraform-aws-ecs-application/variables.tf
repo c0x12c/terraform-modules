@@ -255,6 +255,11 @@ variable "container_health_check" {
   default = null
 
   validation {
+    condition     = var.container_health_check == null || try(contains(["CMD", "CMD-SHELL"], var.container_health_check.command[0]) && length(var.container_health_check.command) >= 2, false)
+    error_message = "container_health_check.command must start with CMD or CMD-SHELL, followed by the command."
+  }
+
+  validation {
     condition     = var.container_health_check == null || try(var.container_health_check.interval >= 5 && var.container_health_check.interval <= 300, false)
     error_message = "container_health_check.interval must be between 5 and 300 seconds."
   }

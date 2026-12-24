@@ -95,6 +95,26 @@ run "omitted_timings_take_the_ecs_defaults" {
   }
 }
 
+run "command_without_the_cmd_prefix_is_rejected" {
+  command = plan
+
+  variables {
+    container_health_check = { command = ["wget", "http://localhost:8080/health"] }
+  }
+
+  expect_failures = [var.container_health_check]
+}
+
+run "empty_command_is_rejected" {
+  command = plan
+
+  variables {
+    container_health_check = { command = [] }
+  }
+
+  expect_failures = [var.container_health_check]
+}
+
 run "interval_out_of_range_is_rejected" {
   command = plan
 
