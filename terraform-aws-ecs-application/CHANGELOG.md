@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.9.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-ecs-application/v2.8.2...terraform-aws-ecs-application/v2.9.0) (2026-12-24)
+
+
+### Features
+
+* **ecs-application:** optional container health check on the primary container ([#500](https://github.com/c0x12c/terraform-modules/issues/500)) ([98fe5f4](https://github.com/c0x12c/terraform-modules/commit/98fe5f4913c2509027ab2634ab6645effcd0a575))
+
 ## [2.8.2](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-ecs-application/v2.8.1...terraform-aws-ecs-application/v2.8.2) (2026-11-01)
 
 
