@@ -135,7 +135,7 @@ variable "force_new_deployment" {
 }
 
 variable "allow_external_task_definition_revisions" {
-  description = "Set to true when a deploy pipeline registers task definition revisions outside Terraform (e.g. a CI job running `aws ecs register-task-definition` then `update-service`). The service then runs whichever revision of the family is newer — this module's or the newest ACTIVE revision in the family — so an apply no longer reverts the pipeline's deployment. Leave false when Terraform is the only thing that deploys this service."
+  description = "Set to true when a deploy pipeline registers task definition revisions outside Terraform (e.g. a CI job running `aws ecs register-task-definition` then `update-service`). The service then runs whichever revision of the family is newer - this module's or the newest ACTIVE revision in the family - so an apply no longer reverts the pipeline's deployment. Leave false when Terraform is the only thing that deploys this service."
   type        = bool
   default     = false
 }
@@ -241,6 +241,38 @@ variable "container_entryPoint" {
   description = "Container entrypoint"
   type        = list(string)
   default     = []
+}
+
+variable "container_health_check" {
+  description = "Container health check of the primary container, in seconds where timed. command is the ECS form, e.g. [\"CMD-SHELL\", \"wget -q -O /dev/null http://localhost:8080/health || exit 1\"]. null adds no health check."
+  type = object({
+    command      = list(string)
+    interval     = optional(number, 30)
+    timeout      = optional(number, 5)
+    retries      = optional(number, 3)
+    start_period = optional(number, 0)
+  })
+  default = null
+
+  validation {
+    condition     = var.container_health_check == null || try(var.container_health_check.interval >= 5 && var.container_health_check.interval <= 300, false)
+    error_message = "container_health_check.interval must be between 5 and 300 seconds."
+  }
+
+  validation {
+    condition     = var.container_health_check == null || try(var.container_health_check.timeout >= 2 && var.container_health_check.timeout <= 60, false)
+    error_message = "container_health_check.timeout must be between 2 and 60 seconds."
+  }
+
+  validation {
+    condition     = var.container_health_check == null || try(var.container_health_check.retries >= 1 && var.container_health_check.retries <= 10, false)
+    error_message = "container_health_check.retries must be between 1 and 10."
+  }
+
+  validation {
+    condition     = var.container_health_check == null || try(var.container_health_check.start_period >= 0 && var.container_health_check.start_period <= 300, false)
+    error_message = "container_health_check.start_period must be between 0 and 300 seconds."
+  }
 }
 
 variable "awslogs_stream_prefix" {

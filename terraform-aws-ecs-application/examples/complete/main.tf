@@ -66,4 +66,10 @@ module "this" {
   ]
 
   persistent_volume = null
+
+  # The image must contain the command being run; wget is not present in every base image.
+  container_health_check = {
+    command      = ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/health || exit 1"]
+    start_period = 120
+  }
 }
