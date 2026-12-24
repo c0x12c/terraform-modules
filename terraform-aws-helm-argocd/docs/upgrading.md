@@ -135,7 +135,9 @@ Sync that resource by hand and read the live object to confirm.
 
 **`ServerSideDiff=false` annotations.** Argo CD before 3.2 dropped ignored fields before the
 server-side dry run, so ignoring `/data` on a TLS Secret failed with `data[tls.crt]: Required value`.
-That workaround can go after the upgrade, one Application at a time.
+An opt-out added for that reason can go after the upgrade, one Application at a time. Read why it was
+added first: an Application that applies client-side may need it because of the removed-field problem
+above, which 3.6.3 still has. Keep the opt-out there.
 
 **Charts that generate a certificate on every render.** Ignore every copy of the CA, not only the
 Secret and the admission webhooks. A CRD conversion webhook has its own `caBundle`; when it drifts,
