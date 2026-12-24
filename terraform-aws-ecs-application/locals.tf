@@ -123,8 +123,19 @@ locals {
     definition)
   ]
 
+  # Absent rather than null when unset, so existing callers get no new task definition revision.
+  service_health_check = {
+    for key, check in { healthCheck = var.container_health_check } : key => {
+      command                       = check.command
+      interval                      = check.interval
+      timeout                       = check.timeout
+      retries                       = check.retries
+      startPeriod                   = check.start_period
+    } if check != null
+  }
+
   service_container_definition = [
-    {
+    merge({
       name       = "${var.name}-container"
       image      = var.container_image
       essential  = true
@@ -195,7 +206,7 @@ locals {
           condition : "START"
         }
       ] : [])
-    },
+    }, local.service_health_check),
   ]
 
   // using fluent-bit to send logs directly to datadog
