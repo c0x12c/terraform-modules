@@ -82,6 +82,66 @@ configs:
     applicationsetcontroller.policy: sync
 ```
 
+### Check before and after
+
+`scripts/upgrade-preflight.sh` is read-only. Run it before the upgrade, fix every `FAIL`, then run it
+again afterwards and compare:
+
+```bash
+scripts/upgrade-preflight.sh <kube-context> | tee before.txt
+# upgrade
+scripts/upgrade-preflight.sh <kube-context> | tee after.txt
+diff before.txt after.txt
+```
+
+Note the current Helm revision too (`helm history argocd -n argocd`). Do not run `helm get values` on
+the release: it prints any OAuth client secret stored inline in `dex.config`.
+
+A rehearsal on a throwaway cluster only finds the problems below if it has two cluster Secrets with
+one URL, real AppProjects and a `terraform plan` after the upgrade.
+
+### Known problems
+
+**`InvalidSpecError`, destination not permitted in project.** Argo CD 3.x resolves a destination to a
+cluster by URL. When two cluster Secrets share a URL (often `in-cluster` and the hub's own name), a
+project destination that has only `name` can stop matching. Give each of those destinations a `server`
+before the upgrade. The `argocd-project` submodule does this for its own `in-cluster` destination from
+2.2.2; destinations you pass in are your own to fix.
+
+**`terraform plan` or `apply` fails on AppProjects after the upgrade.** The AppProject schema changed,
+and any project patched by hand also hits a field manager conflict. Move to submodule 2.2.0 or later,
+which forces conflicts. If the plan still fails, take the project out of state and import it again.
+Never use `-replace`: deleting an AppProject breaks every Application in it.
+
+```bash
+terraform state rm 'module.<project>.kubernetes_manifest.this' 'module.<project>.kubernetes_manifest.app'
+```
+
+```hcl
+import {
+  to = module.<project>.kubernetes_manifest.this
+  id = "apiVersion=argoproj.io/v1alpha1,kind=AppProject,namespace=argocd,name=<project>"
+}
+
+import {
+  to = module.<project>.kubernetes_manifest.app
+  id = "apiVersion=argoproj.io/v1alpha1,kind=Application,namespace=argocd,name=<project>"
+}
+```
+
+**A field removed from Git stays live while the Application shows Synced.** With server-side diff on
+and client-side apply, the diff cannot see the removal of a field that the client-side apply owns.
+Sync that resource by hand and read the live object to confirm.
+
+**`ServerSideDiff=false` annotations.** Argo CD before 3.2 dropped ignored fields before the
+server-side dry run, so ignoring `/data` on a TLS Secret failed with `data[tls.crt]: Required value`.
+That workaround can go after the upgrade, one Application at a time.
+
+**Charts that generate a certificate on every render.** Ignore every copy of the CA, not only the
+Secret and the admission webhooks. A CRD conversion webhook has its own `caBundle`; when it drifts,
+the Application flaps to OutOfSync and conversion fails with `certificate signed by unknown
+authority`.
+
 ### Rolling out and back
 
 Pin `version = "2.0.0"` exactly while rolling out. Rolling back is pinning `1.10.0` again, as long as
