@@ -1,5 +1,60 @@
 mock_provider "grafana" {}
 
+run "logs_opt_in" {
+  command = plan
+
+  variables {
+    enabled_presets = ["pods", "runtime", "elasticache", "rds", "uptime", "red", "logs"]
+  }
+
+  assert {
+    condition = length(grafana_dashboard.this) == 14 && alltrue([
+      for env in keys(var.environments) :
+      jsondecode(grafana_dashboard.this["${env}/logs"].config_json).uid == "example-${env}-logs" &&
+      jsondecode(grafana_dashboard.this["${env}/logs"].config_json).title == "example ${env} - Logs" &&
+      !strcontains(grafana_dashboard.this["${env}/logs"].config_json, "-placeholder")
+    ])
+    error_message = "Opting in must create one fully rendered Logs dashboard per environment."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for env, cfg in var.environments : [
+        for variable in jsondecode(grafana_dashboard.this["${env}/logs"].config_json).templating.list :
+        variable.type != "query" && (variable.name != "namespace" ? true :
+          variable.type == "constant" && variable.hide == 2 && variable.query == cfg.namespace &&
+        variable.current.value == cfg.namespace && variable.options[0].value == cfg.namespace)
+      ]
+    ]))
+    error_message = "Namespaces must remain hidden environment constants without discovery queries."
+  }
+
+  assert {
+    condition = alltrue(flatten([
+      for env in keys(var.environments) : [
+        for panel in jsondecode(grafana_dashboard.this["${env}/logs"].config_json).panels : [
+          for target in try(panel.targets, []) :
+          target.datasource.type == "loki" && strcontains(target.expr, "{service_name=~\".+\"} | k8s_namespace_name=\"$namespace\"")
+        ]
+      ]
+    ])) && strcontains(jsondecode(grafana_dashboard.this["dev/logs"].config_json).panels[4].targets[0].expr, "|= `$${search:raw}`")
+    error_message = "Every Loki query must filter namespace metadata and search must use a quoted literal line filter."
+  }
+
+  assert {
+    condition = alltrue([
+      for env in keys(var.environments) :
+      length(distinct([for panel in jsondecode(grafana_dashboard.this["${env}/logs"].config_json).panels : panel.id])) == 6 &&
+      jsondecode(grafana_dashboard.this["${env}/logs"].config_json).time.from == "now-6h"
+      ]) && alltrue([
+      for key, dashboard in local.dashboards :
+      jsonencode(local.http_metric_panels[key]) == jsonencode(local.templates[dashboard.name].panels)
+      if dashboard.name != "logs" && dashboard.name != "red"
+    ])
+    error_message = "Logs panel IDs must be unique, the range six hours, and existing non-RED panels unchanged."
+  }
+}
+
 run "metric_override_default_queries" {
   command = plan
 

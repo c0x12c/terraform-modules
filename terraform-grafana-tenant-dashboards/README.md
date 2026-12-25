@@ -5,7 +5,10 @@ Terraform module which creates Grafana folders and preset dashboards for a proje
 The module creates an organization-root folder for each environment and one
 dashboard per environment and enabled preset. The presets are
 `pods`, `runtime`, `elasticache`, `rds`, `uptime`, and `red`. With dev and prod and
-all presets enabled, this creates two folders and twelve dashboards.
+all default presets enabled, this creates two folders and twelve dashboards.
+
+The `logs` preset is opt-in and uses Loki. Add `"logs"` to `enabled_presets`
+alongside the defaults to create fourteen dashboards across dev and prod.
 
 Dashboard UIDs follow `<project>-<env>-<preset>`. Extra dashboards use their map
 key in place of the preset. Each UID must be at most 40 characters; input
@@ -153,6 +156,20 @@ for every environment. Environment settings populate dashboard constants;
 The `pods` dashboard also has a visible, multi-select `Deployment` filter. Its
 options are the pods matched by `pod_regex`, with the ReplicaSet hash and pod
 suffix trimmed off. `All` keeps every pod that `pod_regex` matches.
+
+### Logs (opt-in)
+
+The Logs dashboard shows errors and warnings per minute by level, lines per
+minute by service, the top ten error messages over the selected range, searchable
+log lines, and failed Flyway, Liquibase or migration lines. Error messages are
+grouped after replacing UUIDs and numbers with `<id>`. The default range is six
+hours; production keeps only warnings and errors.
+
+Select a Loki datasource and one or more levels (fatal, critical, error and warn by default).
+Search is a literal line filter; an empty search matches every line. Namespace,
+service and pod regex use the same hidden constant shape as the runtime preset.
+There is no namespace picker or namespace query variable. Every query is
+limited to the namespace of its environment and covers every service in it. These dashboard filters do not replace datasource access controls.
 
 ### HTTP request metric family per environment
 
