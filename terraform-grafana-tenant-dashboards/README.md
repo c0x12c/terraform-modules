@@ -158,11 +158,13 @@ suffix trimmed off. `All` keeps every pod that `pod_regex` matches.
 
 Set `environments.dev.http_request_metric_prefix` (or the corresponding environment)
 to `"http_server_request_duration_seconds"` to switch the RED URI panels from
-`http_server_requests_milliseconds_count/bucket`. Omitted or null preserves every
-existing query; explicitly setting `"http_server_requests_milliseconds"` does too.
+`http_server_requests_milliseconds_count/bucket`. By default, the URI panels use
+Micrometer metrics and fall back to OpenTelemetry seconds metrics grouped by
+method and route when Micrometer metrics are absent. Omitted, null, and explicitly
+setting `"http_server_requests_milliseconds"` all use this default fallback.
 Each tenant module instance configures its own environments independently.
 
-Only the legacy metric prefix changes. The queries still group by `uri` and use
+With the seconds override, the queries still group by `uri` and use
 `{{uri}}` legends, so the selected family must expose `uri`, not just `http_route`.
 Histogram `le` boundaries remain in seconds for `histogram_quantile`; its result
 is multiplied by 1000 to preserve the URI latency panel's millisecond unit.
