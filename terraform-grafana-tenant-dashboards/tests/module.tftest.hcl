@@ -25,6 +25,14 @@ run "metric_override_default_queries" {
     ]))
     error_message = "Default URI queries must fall back from Micrometer to OpenTelemetry with method and route legends."
   }
+
+  assert {
+    condition = alltrue([
+      for env in keys(var.environments) :
+      strcontains(jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[4].targets[0].expr, ">= 0) or on()")
+    ])
+    error_message = "NaN from +Inf-only histograms must not block the fallback."
+  }
 }
 
 run "metric_override_explicit_milliseconds" {
