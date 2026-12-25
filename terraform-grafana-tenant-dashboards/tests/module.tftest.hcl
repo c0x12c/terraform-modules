@@ -12,6 +12,42 @@ run "metric_override_default_queries" {
     ]))
     error_message = "Without an override every RED target must remain byte-identical to the template."
   }
+
+  assert {
+    condition = alltrue(flatten([
+      for env in keys(var.environments) : [
+        for i in [3, 4] :
+        strcontains(jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[i].targets[0].expr, "http_server_requests_milliseconds") &&
+        strcontains(jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[i].targets[0].expr, "or on()") &&
+        strcontains(jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[i].targets[0].expr, "http_server_request_duration_seconds") &&
+        jsondecode(grafana_dashboard.this["${env}/red"].config_json).panels[i].targets[0].legendFormat == "{{uri}}{{http_request_method}} {{http_route}}"
+      ]
+    ]))
+    error_message = "Default URI queries must fall back from Micrometer to OpenTelemetry with method and route legends."
+  }
+}
+
+run "metric_override_explicit_milliseconds" {
+  command = plan
+
+  variables {
+    environments = {
+      dev = {
+        namespace                  = "example-dev"
+        service_name               = "backend"
+        pod_regex                  = "backend-.*"
+        http_request_metric_prefix = "http_server_requests_milliseconds"
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for i, panel in jsondecode(file("${path.module}/dashboards/red.json")).panels :
+      jsonencode(jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets) == jsonencode(panel.targets)
+    ])
+    error_message = "Explicit milliseconds must retain the default fallback queries."
+  }
 }
 
 run "metric_override_seconds" {
@@ -46,9 +82,18 @@ run "metric_override_seconds" {
 
   assert {
     condition = alltrue([
+      for key, dashboard in local.dashboards :
+      jsonencode(local.http_metric_panels[key]) == jsonencode(local.threshold_panels[key])
+      if dashboard.name != "red"
+    ])
+    error_message = "Metric overrides must leave non-RED panels unchanged, including targets without legendFormat."
+  }
+
+  assert {
+    condition = alltrue([
       for i in [3, 4] :
       jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets[0].expr == (
-        i == 4 ? "(${replace(jsondecode(file("${path.module}/dashboards/red.json")).panels[i].targets[0].expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")}) * 1000" : replace(jsondecode(file("${path.module}/dashboards/red.json")).panels[i].targets[0].expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")
+        i == 4 ? "(topk(10, histogram_quantile(0.95, sum by (le, uri) (rate(http_server_request_duration_seconds_bucket{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval]))))) * 1000" : "topk(10, sum by (uri) (rate(http_server_request_duration_seconds_count{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval])))"
       ) && jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[i].targets[0].legendFormat == "{{uri}}"
     ]) && jsondecode(grafana_dashboard.this["dev/red"].config_json).panels[4].fieldConfig.defaults.unit == "ms"
     error_message = "URI queries must retain labels and native le boundaries, converting only the seconds quantile to milliseconds."
@@ -314,6 +359,27 @@ run "adoption_overrides_and_extra" {
       if contains([2, 3], panel.id)
     ])
     error_message = "Caller RED thresholds must replace both default values."
+  }
+}
+
+run "extra_dashboard_panel_without_id" {
+  command = plan
+
+  variables {
+    extra_dashboards = {
+      custom = jsonencode({
+        title  = "Custom dashboard"
+        panels = [{ targets = [{ expr = "up" }] }]
+      })
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for env in keys(var.environments) :
+      jsondecode(grafana_dashboard.this["${env}/custom"].config_json).panels[0].targets[0].expr == "up"
+    ])
+    error_message = "Extra dashboard targets must remain unchanged when their panel has no id."
   }
 }
 

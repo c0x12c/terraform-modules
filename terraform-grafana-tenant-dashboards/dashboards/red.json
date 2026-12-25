@@ -255,7 +255,7 @@
     {
       "type": "timeseries",
       "title": "Top 10 uri by rate",
-      "description": "Busiest uris, requests per second",
+      "description": "Busiest uris, requests per second; falls back to method and route when the service sends only OpenTelemetry metrics.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -263,8 +263,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10, sum by (uri) (rate(http_server_requests_milliseconds_count{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval])))",
-          "legendFormat": "{{uri}}",
+          "expr": "topk(10, sum by (uri) (rate(http_server_requests_milliseconds_count{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval])) or on() sum by (http_request_method, http_route) (rate(http_server_request_duration_seconds_count{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval])))",
+          "legendFormat": "{{uri}}{{http_request_method}} {{http_route}}",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -311,7 +311,7 @@
     {
       "type": "timeseries",
       "title": "Per-uri p95 latency (top 10)",
-      "description": "95th percentile request duration per uri",
+      "description": "95th percentile request duration per uri; falls back to method and route when the service sends only OpenTelemetry metrics.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -319,8 +319,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "topk(10, histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_milliseconds_bucket{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval]))))",
-          "legendFormat": "{{uri}}",
+          "expr": "topk(10, histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_milliseconds_bucket{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval]))) or on() 1000 * histogram_quantile(0.95, sum by (le, http_request_method, http_route) (rate(http_server_request_duration_seconds_bucket{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval]))))",
+          "legendFormat": "{{uri}}{{http_request_method}} {{http_route}}",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"

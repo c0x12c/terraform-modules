@@ -75,9 +75,16 @@ locals {
     for key, d in local.dashboards : key => [
       for p in local.threshold_panels[key] : merge(p, {
         for k, v in {
-          targets = [for t in try(p.targets, []) : merge(t, {
-            expr = strcontains(t.expr, "http_server_requests_milliseconds_bucket") ? "(${replace(t.expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")}) * 1000" : replace(t.expr, "http_server_requests_milliseconds", "http_server_request_duration_seconds")
-          })]
+          targets = [for t in try(p.targets, []) : merge(t, try({
+            "4" = {
+              expr         = "topk(10, sum by (uri) (rate(http_server_request_duration_seconds_count{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval])))"
+              legendFormat = "{{uri}}"
+            }
+            "5" = {
+              expr         = "(topk(10, histogram_quantile(0.95, sum by (le, uri) (rate(http_server_request_duration_seconds_bucket{namespace=\"$namespace\",service_name=\"$service_name\"}[$__rate_interval]))))) * 1000"
+              legendFormat = "{{uri}}"
+            }
+          }[tostring(p.id)], {}))]
         } : k => v if d.name == "red" && var.environments[d.env].http_request_metric_prefix == "http_server_request_duration_seconds" && length(try(p.targets, [])) > 0
       })
     ]
