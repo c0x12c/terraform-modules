@@ -6,6 +6,7 @@ locals {
     rds         = "RDS"
     uptime      = "Uptime probe"
     red         = "RED"
+    logs        = "Logs"
   }
 
   env_folder_uids = {

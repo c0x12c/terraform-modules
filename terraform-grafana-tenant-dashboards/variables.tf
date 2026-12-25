@@ -48,8 +48,8 @@ variable "enabled_presets" {
   default     = ["pods", "runtime", "elasticache", "rds", "uptime", "red"]
 
   validation {
-    condition     = alltrue([for p in var.enabled_presets : contains(["pods", "runtime", "elasticache", "rds", "uptime", "red"], p)])
-    error_message = "enabled_presets entries must be one of pods, runtime, elasticache, rds, uptime, red."
+    condition     = alltrue([for p in var.enabled_presets : contains(["pods", "runtime", "elasticache", "rds", "uptime", "red", "logs"], p)])
+    error_message = "enabled_presets entries must be one of pods, runtime, elasticache, rds, uptime, red, logs."
   }
 }
 

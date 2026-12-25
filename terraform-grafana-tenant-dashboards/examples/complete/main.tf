@@ -34,7 +34,8 @@ module "tenant_dashboards" {
   }
 
   # Explicitly use all default presets and RED threshold values.
-  enabled_presets = ["pods", "runtime", "elasticache", "rds", "uptime", "red"]
+  # Logs requires explicit opt-in.
+  enabled_presets = ["pods", "runtime", "elasticache", "rds", "uptime", "red", "logs"]
   red_thresholds = {
     p95_seconds = 1
     error_ratio = 0.05
