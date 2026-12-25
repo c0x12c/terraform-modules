@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.7.0...terraform-grafana-tenant-dashboards/v0.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **grafana-tenant-dashboards:** fall back to OpenTelemetry metrics in the RED uri panels ([#502](https://github.com/c0x12c/terraform-modules/issues/502)) ([2c30c2f](https://github.com/c0x12c/terraform-modules/commit/2c30c2fd4e66cd3485676c5275a4d9c26753f956))
+
 ## [0.7.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.6.0...terraform-grafana-tenant-dashboards/v0.7.0) (2026-12-04)
 
 
