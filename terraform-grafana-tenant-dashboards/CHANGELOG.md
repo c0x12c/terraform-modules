@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.7.1...terraform-grafana-tenant-dashboards/v0.7.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **grafana-tenant-dashboards:** keep NaN from blocking the RED p95 fallback ([#504](https://github.com/c0x12c/terraform-modules/issues/504)) ([fa06f1e](https://github.com/c0x12c/terraform-modules/commit/fa06f1e08b9ea1f9b0a6598bd46e7a5a996c59eb))
+
 ## [0.7.1](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.7.0...terraform-grafana-tenant-dashboards/v0.7.1) (2026-12-25)
 
 
