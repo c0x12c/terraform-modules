@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.7.2...terraform-grafana-tenant-dashboards/v0.8.0) (2026-12-25)
+
+
+### Features
+
+* **grafana-tenant-dashboards:** add an opt-in Logs preset ([#506](https://github.com/c0x12c/terraform-modules/issues/506)) ([8ed7080](https://github.com/c0x12c/terraform-modules/commit/8ed7080d813135f17af2d4421e130d6bb0705b36))
+
 ## [0.7.2](https://github.com/c0x12c/terraform-modules/compare/terraform-grafana-tenant-dashboards/v0.7.1...terraform-grafana-tenant-dashboards/v0.7.2) (2026-12-25)
 
 
