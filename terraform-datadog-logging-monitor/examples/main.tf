@@ -62,7 +62,7 @@ EOT
   }
 }
 module "logging_monitor" {
-  source = "../../logging-monitor"
+  source = "../"
 
   environment         = "dev"
   require_full_window = false
