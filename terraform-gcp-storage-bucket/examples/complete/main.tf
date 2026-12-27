@@ -8,16 +8,17 @@ module "storage_bucket" {
     retention_duration_seconds = 604800 # 7 days
   }
 
+  # GCS applies a rule only when all its conditions match, so each rule sets one.
   lifecycle_rules = [
     {
-      age                        = 30
       type                       = "Delete"
-      days_since_noncurrent_time = 30
+      age                        = 90
+      days_since_noncurrent_time = null
     },
     {
-      age                        = 60
-      type                       = "SetStorageClass"
-      days_since_noncurrent_time = 60
+      type                       = "Delete"
+      age                        = null
+      days_since_noncurrent_time = 30
     }
   ]
 
