@@ -10,12 +10,14 @@ module "storage_bucket" {
 
   lifecycle_rules = [
     {
-      age  = 30
-      type = "Delete"
+      age                        = 30
+      type                       = "Delete"
+      days_since_noncurrent_time = 30
     },
     {
-      age  = 60
-      type = "SetStorageClass"
+      age                        = 60
+      type                       = "SetStorageClass"
+      days_since_noncurrent_time = 60
     }
   ]
 

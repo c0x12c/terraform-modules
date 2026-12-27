@@ -1,3 +1,13 @@
+provider "aws" {
+  region = "us-west-2"
+}
+
+# CLOUDFRONT web ACLs must be created in us-east-1.
+provider "aws" {
+  alias  = "global"
+  region = "us-east-1"
+}
+
 module "wafv2_cloudfront" {
   providers = {
     aws = aws.global

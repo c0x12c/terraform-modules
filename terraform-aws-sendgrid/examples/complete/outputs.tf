@@ -1,3 +1,4 @@
-output "domain_arn" {
-  value = module.ses.domain_identity_arn
+output "api_keys" {
+  value     = module.sendgrid.api_keys
+  sensitive = true
 }
