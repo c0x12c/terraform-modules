@@ -1,5 +1,5 @@
 module "project_ownership_change_alert" {
-  source = "../../google-monitoring"
+  source = "../"
 
   name          = "project-ownership-change-metric"
   description   = "Detects Project ownership changes"

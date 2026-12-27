@@ -1,5 +1,5 @@
 module "audit_alert" {
-  source = "../../google-monitoring"
+  source = "../"
 
   name          = "audit-metric"
   description   = "Detects audit changes"

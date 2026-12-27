@@ -193,7 +193,7 @@ echo "*.tfvars.json" >> .gitignore
 ## Need Help?
 
 - 📚 Read the full [README.md](./README.md)
-- 💡 Check [examples](./example/complete/)
+- 💡 Check [examples](./examples/complete/)
 - 🐛 Report issues in the repository
 - 📖 Review [GitHub's documentation](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions)
 

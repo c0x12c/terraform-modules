@@ -26,7 +26,7 @@ terraform-github-action-env-secrets/
 ├── README.md                        # Comprehensive documentation
 ├── CHANGELOG.md                     # Version history
 ├── .gitignore                       # Git ignore rules
-└── example/
+└── examples/
     └── complete/
         ├── main.tf                  # Complete example
         ├── variables.tf             # Example variables
@@ -77,20 +77,20 @@ terraform-github-action-env-secrets/
 
 ### Example Files
 
-8. **example/complete/main.tf**
+8. **examples/complete/main.tf**
    - Shows usage for 3 environments (production, staging, development)
    - Demonstrates multiple secrets per environment
    - Includes outputs
 
-9. **example/complete/variables.tf**
+9. **examples/complete/variables.tf**
    - GitHub token variable
    - GitHub owner variable
 
-10. **example/complete/provider.tf**
+10. **examples/complete/provider.tf**
     - Provider configuration
     - Version constraints
 
-11. **example/complete/README.md**
+11. **examples/complete/README.md**
     - Setup instructions
     - Prerequisites
     - Usage guide
