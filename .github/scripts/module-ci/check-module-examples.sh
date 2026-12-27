@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate every examples/*/ directory of one module.
+# Validate every example of one module: examples/*/ and a flat examples/*.tf.
 #
 # Consumers copy examples first, so broken or missing examples must fail CI
 # even when the module root validates.
@@ -11,8 +11,13 @@ module="${1:?usage: $0 <module-dir>}"
 
 shopt -s nullglob
 examples=("$module"/examples/*/)
+flat=("$module"/examples/*.tf)
+# Some modules keep their only example directly in examples/.
+if [ ${#flat[@]} -gt 0 ]; then
+  examples+=("$module/examples/")
+fi
 if [ ${#examples[@]} -eq 0 ]; then
-  echo "::error title=examples::$module has no examples/ directory. CONTRIBUTING.md requires at least one runnable example."
+  echo "::error title=examples::$module has no example under examples/. CONTRIBUTING.md requires at least one runnable example."
   exit 1
 fi
 
