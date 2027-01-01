@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.0](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.5.1...terraform-aws-eks-cluster/v1.6.0) (2027-01-01)
+
+
+### Features
+
+* **terraform-aws-eks-cluster:** output the namespaces the module makes ([#512](https://github.com/c0x12c/terraform-modules/issues/512)) ([d67da9d](https://github.com/c0x12c/terraform-modules/commit/d67da9d9e521117cb531f9d528fcb1d7e329195c))
+
 ## [1.5.1](https://github.com/c0x12c/terraform-modules/compare/terraform-aws-eks-cluster/v1.5.0...terraform-aws-eks-cluster/v1.5.1) (2026-12-11)
 
 
