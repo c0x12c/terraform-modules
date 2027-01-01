@@ -29,6 +29,11 @@ output "fargate_profile" {
   description = "Details of the Fargate profile configured for the EKS cluster"
 }
 
+output "namespaces" {
+  value       = { for name, namespace in kubernetes_namespace.fargate : name => namespace.metadata[0].name }
+  description = "Namespace names reported by the created namespace resources, keyed by namespace name"
+}
+
 output "oidc_provider" {
   value       = aws_iam_openid_connect_provider.eks
   description = "The OpenID Connect (OIDC) provider associated with the EKS cluster for IAM roles"

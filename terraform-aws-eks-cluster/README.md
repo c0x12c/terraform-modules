@@ -216,5 +216,6 @@ module "eks" {
 | <a name="output_efs"></a> [efs](#output\_efs) | The Amazon EFS (Elastic File System) configuration for the cluster, if available |
 | <a name="output_eks_default_auth_role_arn"></a> [eks\_default\_auth\_role\_arn](#output\_eks\_default\_auth\_role\_arn) | The ARN of the IAM role used for default EKS authentication |
 | <a name="output_fargate_profile"></a> [fargate\_profile](#output\_fargate\_profile) | Details of the Fargate profile configured for the EKS cluster |
+| <a name="output_namespaces"></a> [namespaces](#output\_namespaces) | Namespace names reported by the created namespace resources, keyed by namespace name |
 | <a name="output_oidc_provider"></a> [oidc\_provider](#output\_oidc\_provider) | The OpenID Connect (OIDC) provider associated with the EKS cluster for IAM roles |
 <!-- END_TF_DOCS -->
